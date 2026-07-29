@@ -13,30 +13,28 @@ const soslGrammar = require("../common/sosl-grammar.js")(LANG);
 
 const DIGITS = token(joined(/_+/, /[0-9]+/));
 const PREC = {
-  // https://introcs.cs.princeton.edu/java/11precedence/
+  // https://developer.salesforce.com/docs/atlas.en-us.apexcode.meta/apexcode/langCon_apex_expressions_operators_precedence.htm
   COMMENT: 0, // //  /*  */
   ASSIGN: 1, // =  += -=  *=  /=  %=  &=  ^=  |=  <<=  >>=  >>>=
-  SWITCH_EXP: 1, // always prefer to parse switch as expression over statement
-  DECL: 2,
   ELEMENT_VAL: 2,
-  TERNARY: 3, // ?:
-  OR: 4, // ||
-  AND: 5, // &&
-  BIT_OR: 6, // |
-  BIT_XOR: 7, // ^
-  BIT_AND: 8, // &
-  EQUALITY: 9, // ==  != <>
-  GENERIC: 10,
-  REL: 10, // <  <=  >  >=  instanceof
-  SHIFT: 11, // <<  >>  >>>
-  ADD: 12, // +  -
-  MULT: 13, // *  /  %
-  CAST: 14, // (Type)
-  OBJ_INST: 14, // new
-  UNARY: 15, // ++a  --a  a++  a--  +  -  !  ~
-  ARRAY: 16, // [Index]
-  OBJ_ACCESS: 16, // .
-  PARENS: 16, // (Expression)
+  TERNARY: 3, // ? :
+  NULL_COALESCE: 4, // ??
+  OR: 5, // ||
+  AND: 6, // &&
+  BIT_OR: 7, // |
+  BIT_XOR: 8, // ^
+  BIT_AND: 9, // &
+  EQUALITY: 10, // ==  != <>
+  REL: 11, // <  <=  >  >=  instanceof
+  SHIFT: 12, // <<  >>  >>>
+  ADD: 13, // +  -
+  MULT: 14, // *  /  %
+  CAST: 15, // (Type)
+  OBJ_INST: 15, // new
+  UNARY: 16, // ++a  --a  a++  a--  +  -  !  ~
+  ARRAY: 17, // [Index]
+  OBJ_ACCESS: 17, // .
+  PARENS: 18, // (Expression)
 };
 
 module.exports = grammar({
@@ -70,17 +68,19 @@ module.exports = grammar({
     [$._unannotated_type, $.primary_expression, $.scoped_type_identifier],
     [$._unannotated_type, $.scoped_type_identifier],
     [$._unannotated_type, $.generic_type],
+    [$._unannotated_type, $.type_parameter],
     [$.generic_type, $.primary_expression],
     [$._property_navigation, $.explicit_constructor_invocation],
-    [$.field_access, $.method_invocation, $.expression],
     [$.map_initializer, $.array_initializer],
-    [$.function_name, $.count_expression],
-    [$.switch_label, $.primary_expression],
+    [$.primary_expression, $.java_field_access],
+    [$._unannotated_type, $.java_type],
+    [$._unannotated_type, $.java_type, $.scoped_type_identifier],
+    [$.generic_type, $.java_type],
   ],
 
   rules: {
     //////////////////////////
-    parser_output: ($) => repeat($.declaration),
+    parser_output: ($) => repeat($.statement),
 
     // Expressions
 
@@ -94,28 +94,59 @@ module.exports = grammar({
         $.primary_expression,
         $.unary_expression,
         $.cast_expression,
-        $.dml_expression,
-        prec(PREC.SWITCH_EXP, $.switch_expression)
+        $.dml_expression
       ),
 
-    soql_query: ($) => seq($.soql_query_body),
-    sosl_query: ($) => seq($.sosl_query_body),
+    query_expression: ($) =>
+      seq("[", choice($.soql_query_body, $.sosl_query_body), "]"),
 
-    query_expression: ($) => seq("[", choice($.soql_query, $.sosl_query), "]"),
     dml_expression: ($) =>
       prec.right(
         choice(
-          seq($.dml_type, $.expression),
           seq(
-            alias(ci("upsert"), $.dml_type),
-            $.expression,
-            optional($._unannotated_type)
+            $.dml_type,
+            optional(
+              field("security_mode", seq(ci("as"), $.dml_security_mode))
+            ),
+            field("target", $.expression)
           ),
-          seq(alias(ci("merge"), $.dml_type), $.expression, " ", $.expression)
+          seq(
+            alias($.upsert_dml_type, $.dml_type),
+            optional(
+              field("security_mode", seq(ci("as"), $.dml_security_mode))
+            ),
+            field("target", $.expression),
+            optional(field("upsert_key", $._unannotated_type))
+          ),
+          seq(
+            alias($.merge_dml_type, $.dml_type),
+            optional(
+              field("security_mode", seq(ci("as"), $.dml_security_mode))
+            ),
+            field("target", $.expression),
+            " ",
+            field("merge_with", $.expression)
+          )
         )
       ),
-    dml_type: ($) =>
-      choice(ci("insert"), ci("update"), ci("delete"), ci("undelete")),
+
+    dml_type: ($) => choice($.insert, $.update, $.delete, $.undelete),
+
+    merge_dml_type: ($) => $.merge,
+    upsert_dml_type: ($) => $.upsert,
+
+    insert: ($) => ci("insert"),
+    update: ($) => ci("update"),
+    delete: ($) => ci("delete"),
+    merge: ($) => ci("merge"),
+    undelete: ($) => ci("undelete"),
+    upsert: ($) => ci("upsert"),
+
+    dml_security_mode: ($) => choice($.user, $.system),
+
+    user: ($) => ci("user"),
+    system: ($) => ci("system"),
+
     cast_expression: ($) =>
       prec(
         PREC.CAST,
@@ -141,8 +172,9 @@ module.exports = grammar({
                 "^=",
                 "%=",
                 "<<=",
-                ">>=",
-                ">>>="
+                token(seq("<", /[\s\n]*/, "<", /[\s\n]*/, "=")),
+                token(seq(">", /[\s\n]*/, ">", /[\s\n]*/, "=")),
+                token(seq(">", /[\s\n]*/, ">", /[\s\n]*/, ">", /[\s\n]*/, "="))
               ),
               $.assignment_operator
             )
@@ -156,8 +188,8 @@ module.exports = grammar({
         ...[
           [">", PREC.REL],
           ["<", PREC.REL],
-          [">=", PREC.REL],
-          ["<=", PREC.REL],
+          [alias(token(seq(">", /[\s\n]*/, "=")), ">="), PREC.REL],
+          [alias(token(seq("<", /[\s\n]*/, "=")), "<="), PREC.REL],
           ["==", PREC.EQUALITY],
           ["===", PREC.EQUALITY],
           ["!=", PREC.EQUALITY],
@@ -165,6 +197,7 @@ module.exports = grammar({
           ["!==", PREC.EQUALITY],
           ["&&", PREC.AND],
           ["||", PREC.OR],
+          ["??", PREC.NULL_COALESCE],
           ["+", PREC.ADD],
           ["-", PREC.ADD],
           ["*", PREC.MULT],
@@ -173,9 +206,12 @@ module.exports = grammar({
           ["|", PREC.BIT_OR],
           ["^", PREC.BIT_XOR],
           ["%", PREC.MULT],
-          ["<<", PREC.SHIFT],
-          [">>", PREC.SHIFT],
-          [">>>", PREC.SHIFT],
+          [alias(token(seq("<", /[\s\n]*/, "<")), "<<"), PREC.SHIFT],
+          [alias(token(seq(">", /[\s\n]*/, ">")), ">>"), PREC.SHIFT],
+          [
+            alias(token(seq(">", /[\s\n]*/, ">", /[\s\n]*/, ">")), ">>>"),
+            PREC.SHIFT,
+          ],
         ].map(([operator, precedence]) =>
           prec.left(
             precedence,
@@ -213,17 +249,11 @@ module.exports = grammar({
       ),
 
     unary_expression: ($) =>
-      choice(
-        ...[
-          ["+", PREC.UNARY],
-          ["-", PREC.UNARY],
-          ["!", PREC.UNARY],
-          ["~", PREC.UNARY],
-        ].map(([operator, precedence]) =>
-          prec.left(
-            precedence,
-            seq(field("operator", operator), field("operand", $.expression))
-          )
+      prec.left(
+        PREC.UNARY,
+        seq(
+          field("operator", choice("+", "-", "!", "~")),
+          field("operand", $.expression)
         )
       ),
 
@@ -232,12 +262,18 @@ module.exports = grammar({
         PREC.UNARY,
         choice(
           // Post (in|de)crement is evaluated before pre (in|de)crement
-          seq($.expression, "++"),
-          seq($.expression, "--"),
-          seq("++", $.expression),
-          seq("--", $.expression)
+          seq(
+            field("operand", $.expression),
+            field("operator", $.update_operator)
+          ),
+          seq(
+            field("operator", $.update_operator),
+            field("operand", $.expression)
+          )
         )
       ),
+
+    update_operator: ($) => choice("++", "--"),
 
     primary_expression: ($) =>
       choice(
@@ -248,11 +284,13 @@ module.exports = grammar({
         $.parenthesized_expression,
         $.object_creation_expression,
         $.field_access,
+        $.java_field_access,
         $.array_access,
         $.method_invocation,
         $.array_creation_expression,
         $.map_creation_expression,
-        $.query_expression
+        $.query_expression,
+        $.version_expression
       ),
 
     array_creation_expression: ($) =>
@@ -290,9 +328,6 @@ module.exports = grammar({
     class_literal: ($) => seq($._unannotated_type, ".", ci("class")),
 
     object_creation_expression: ($) =>
-      $._unqualified_object_creation_expression,
-
-    _unqualified_object_creation_expression: ($) =>
       prec.right(
         seq(
           ci("new"),
@@ -311,7 +346,12 @@ module.exports = grammar({
         field("field", choice($.identifier, $.this))
       ),
 
-    _property_navigation: ($) => seq(optional("?"), "."),
+    java_field_access: ($) =>
+      seq(token(seq(ci("java"), /[\s\n]*/, ":")), $.field_access),
+
+    _property_navigation: ($) => choice($.safe_navigation_operator, "."),
+
+    safe_navigation_operator: ($) => "?.",
 
     array_access: ($) =>
       seq(
@@ -342,6 +382,17 @@ module.exports = grammar({
 
     dimensions: ($) => prec.right(repeat1(seq("[", "]"))),
 
+    version_expression: ($) =>
+      seq(
+        ci("Package"),
+        ".",
+        ci("Version"),
+        ".",
+        choice(ci("Request"), field("version_num", $.version_number))
+      ),
+
+    version_number: ($) => seq(/\d+/, ".", /\d+/),
+
     switch_expression: ($) =>
       seq(
         ci("switch"),
@@ -359,13 +410,13 @@ module.exports = grammar({
         ci("when"),
         choice(
           // SObject type var syntax
-          prec.right(
-            commaJoined1(seq(optional($._unannotated_type), $.identifier))
-          ),
+          $.when_sobject_type,
           commaJoined1($.expression),
           ci("else")
         )
       ),
+
+    when_sobject_type: ($) => seq($._unannotated_type, $.identifier),
 
     // Statements
 
@@ -373,7 +424,6 @@ module.exports = grammar({
       choice(
         $.declaration,
         $.expression_statement,
-        $.labeled_statement,
         $.if_statement,
         $.while_statement,
         $.for_statement,
@@ -384,7 +434,7 @@ module.exports = grammar({
         $.break_statement,
         $.continue_statement,
         $.return_statement,
-        $.switch_expression, //switch statements and expressions are identical
+        $.switch_expression,
         $.local_variable_declaration,
         $.throw_statement,
         $.try_statement,
@@ -395,12 +445,10 @@ module.exports = grammar({
 
     expression_statement: ($) => seq($.expression, ";"),
 
-    labeled_statement: ($) => seq($.identifier, ":", $.statement),
-
     do_statement: ($) =>
       seq(
         ci("do"),
-        field("body", $.statement),
+        field("body", $.block),
         ci("while"),
         field("condition", $.parenthesized_expression),
         ";"
@@ -425,20 +473,7 @@ module.exports = grammar({
       ),
 
     catch_clause: ($) =>
-      seq(
-        ci("catch"),
-        "(",
-        $.catch_formal_parameter,
-        ")",
-        field("body", $.block)
-      ),
-
-    catch_formal_parameter: ($) =>
-      seq(
-        optional($.modifiers),
-        $._unannotated_type,
-        $._variable_declarator_id
-      ),
+      seq(ci("catch"), "(", $.formal_parameter, ")", field("body", $.block)),
 
     finally_clause: ($) => seq(ci("finally"), $.block),
 
@@ -507,7 +542,7 @@ module.exports = grammar({
         "(",
         choice(
           field("value", $._element_value),
-          joined(optional(","), $.annotation_key_value)
+          repeat($.annotation_key_value)
         ),
         ")"
       ),
@@ -530,14 +565,12 @@ module.exports = grammar({
     // Declarations
 
     declaration: ($) =>
-      prec(
-        PREC.DECL,
-        choice(
-          $.class_declaration,
-          $.trigger_declaration,
-          $.interface_declaration,
-          $.enum_declaration
-        )
+      choice(
+        $.class_declaration,
+        $.trigger_declaration,
+        $.interface_declaration,
+        $.enum_declaration,
+        $.method_declaration
       ),
 
     enum_declaration: ($) =>
@@ -579,14 +612,22 @@ module.exports = grammar({
 
     trigger_event: ($) =>
       choice(
-        seq(ci("before"), ci("insert")),
-        seq(ci("before"), ci("update")),
-        seq(ci("before"), ci("delete")),
-        seq(ci("after"), ci("insert")),
-        seq(ci("after"), ci("update")),
-        seq(ci("after"), ci("delete")),
-        seq(ci("after"), ci("undelete"))
+        $.before_insert,
+        $.before_update,
+        $.before_delete,
+        $.after_insert,
+        $.after_update,
+        $.after_delete,
+        $.after_undelete
       ),
+
+    before_insert: ($) => ci("before insert"),
+    before_update: ($) => ci("before update"),
+    before_delete: ($) => ci("before delete"),
+    after_insert: ($) => ci("after insert"),
+    after_update: ($) => ci("after update"),
+    after_delete: ($) => ci("after delete"),
+    after_undelete: ($) => ci("after undelete"),
 
     trigger_body: ($) => $.block,
 
@@ -594,21 +635,38 @@ module.exports = grammar({
 
     modifier: ($) =>
       choice(
-        ci("global"),
-        ci("public"),
-        ci("testMethod"),
-        ci("protected"),
-        ci("override"),
-        ci("private"),
-        ci("virtual"),
-        ci("abstract"),
-        ci("static"),
-        ci("final"),
-        ci("transient"),
-        ci("with sharing"),
-        ci("without sharing"),
-        ci("inherited sharing")
+        $.global,
+        $.public,
+        $.testMethod,
+        $.webservice,
+        $.protected,
+        $.override,
+        $.private,
+        $.virtual,
+        $.abstract,
+        $.static,
+        $.final,
+        $.transient,
+        $.with_sharing,
+        $.without_sharing,
+        $.inherited_sharing
       ),
+
+    global: ($) => ci("global"),
+    public: ($) => ci("public"),
+    testMethod: ($) => ci("testMethod"),
+    webservice: ($) => ci("webservice"),
+    protected: ($) => ci("protected"),
+    override: ($) => ci("override"),
+    private: ($) => ci("private"),
+    virtual: ($) => ci("virtual"),
+    abstract: ($) => ci("abstract"),
+    static: ($) => ci("static"),
+    final: ($) => ci("final"),
+    transient: ($) => ci("transient"),
+    with_sharing: ($) => ci("with sharing"),
+    without_sharing: ($) => ci("without sharing"),
+    inherited_sharing: ($) => ci("inherited sharing"),
 
     type_parameters: ($) => seq("<", commaJoined1($.type_parameter), ">"),
 
@@ -758,12 +816,12 @@ module.exports = grammar({
 
     _variable_initializer: ($) => choice($.expression, $.array_initializer),
 
-    _map_initializer: ($) => seq($.expression, "=>", $.expression),
+    map_key_initializer: ($) => seq($.expression, "=>", $.expression),
 
     array_initializer: ($) =>
       seq("{", commaJoined($._variable_initializer), "}"),
 
-    map_initializer: ($) => seq("{", commaJoined($._map_initializer), "}"),
+    map_initializer: ($) => seq("{", commaJoined($.map_key_initializer), "}"),
 
     // Types
 
@@ -772,12 +830,14 @@ module.exports = grammar({
     _unannotated_type: ($) => choice($._simple_type, $.array_type),
 
     void_type: ($) => ci("void"),
+
     _simple_type: ($) =>
       choice(
         $.void_type,
         $.boolean_type,
         alias($.identifier, $.type_identifier),
         $.scoped_type_identifier,
+        $.java_type,
         $.generic_type
       ),
 
@@ -796,15 +856,12 @@ module.exports = grammar({
       ),
 
     generic_type: ($) =>
-      prec.dynamic(
-        PREC.GENERIC,
-        seq(
-          choice(
-            alias($.identifier, $.type_identifier),
-            $.scoped_type_identifier
-          ),
-          $.type_arguments
-        )
+      seq(
+        choice(
+          alias($.identifier, $.type_identifier),
+          $.scoped_type_identifier
+        ),
+        $.type_arguments
       ),
 
     array_type: ($) =>
@@ -812,6 +869,9 @@ module.exports = grammar({
         field("element", $._unannotated_type),
         field("dimensions", $.dimensions)
       ),
+
+    java_type: ($) =>
+      seq(token(seq(ci("java"), /[\s\n]*/, ":")), $.scoped_type_identifier),
 
     boolean_type: ($) => "boolean",
 
@@ -872,8 +932,8 @@ module.exports = grammar({
     accessor_declaration: ($) =>
       seq(
         optional($.modifiers),
-        choice(ci("get"), ci("set")),
-        choice($.block, ";")
+        field("accessor", choice(ci("get"), ci("set"))),
+        choice(field("body", $.block), ";")
       ),
 
     ...soslGrammar.rules,

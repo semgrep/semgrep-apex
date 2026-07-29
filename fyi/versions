@@ -1,46 +1,46 @@
 File: semgrep-grammars/src/tree-sitter-sfapex/LICENSE
 Git repo name: tree-sitter-sfapex
-Latest commit in repo: d6871791ff314ef6598b4bc609dae658abfffbc9
+Latest commit in repo: f5a1d2188ff711a06c6a8daa65bbf2f17c8378a5
 Last change in file:
-  commit d6871791ff314ef6598b4bc609dae658abfffbc9
+  commit a69484e0fc4f737c890ec18d94d07e5f1b6f29f4
   Author: Anthony Heber <anthony.heber@gmail.com>
-  Date:   Sat Oct 15 01:03:15 2022 -0600
+  Date:   Wed Sep 28 20:01:40 2022 -0600
   
-      Update WASM binaries
+      Getting ready for initial release
 ---
 File: semgrep-grammars/src/tree-sitter-sfapex/sosl/grammar.js
 Git repo name: tree-sitter-sfapex
-Latest commit in repo: d6871791ff314ef6598b4bc609dae658abfffbc9
+Latest commit in repo: f5a1d2188ff711a06c6a8daa65bbf2f17c8378a5
 Last change in file:
-  commit d6871791ff314ef6598b4bc609dae658abfffbc9
+  commit 9c6c6298cd5dd52227007ed15ad2525f52afa3b6
   Author: Anthony Heber <anthony.heber@gmail.com>
-  Date:   Sat Oct 15 01:03:15 2022 -0600
+  Date:   Wed Aug 24 12:52:05 2022 -0600
   
-      Update WASM binaries
+      Initial Commit - parse and highlight
 ---
 File: semgrep-grammars/src/tree-sitter-sfapex/soql/grammar.js
 Git repo name: tree-sitter-sfapex
-Latest commit in repo: d6871791ff314ef6598b4bc609dae658abfffbc9
+Latest commit in repo: f5a1d2188ff711a06c6a8daa65bbf2f17c8378a5
 Last change in file:
-  commit d6871791ff314ef6598b4bc609dae658abfffbc9
+  commit 9c6c6298cd5dd52227007ed15ad2525f52afa3b6
   Author: Anthony Heber <anthony.heber@gmail.com>
-  Date:   Sat Oct 15 01:03:15 2022 -0600
+  Date:   Wed Aug 24 12:52:05 2022 -0600
   
-      Update WASM binaries
+      Initial Commit - parse and highlight
 ---
 File: semgrep-grammars/src/tree-sitter-sfapex/apex/grammar.js
 Git repo name: tree-sitter-sfapex
-Latest commit in repo: d6871791ff314ef6598b4bc609dae658abfffbc9
+Latest commit in repo: f5a1d2188ff711a06c6a8daa65bbf2f17c8378a5
 Last change in file:
-  commit d6871791ff314ef6598b4bc609dae658abfffbc9
-  Author: Anthony Heber <anthony.heber@gmail.com>
-  Date:   Sat Oct 15 01:03:15 2022 -0600
+  commit 75e8f88305e60f782643b6b45c949f8674630b1b
+  Author: Heber <Anthony.Heber@gmail.com>
+  Date:   Mon Dec 2 12:46:29 2024 -0700
   
-      Update WASM binaries
+      Improve DML and Switch structures
 ---
 File: semgrep-grammars/src/semgrep-sfapex/sosl/grammar.js
-Git repo name: ocaml-tree-sitter-semgrep
-Latest commit in repo: 091f5438fc0c15b80217f00e5b94ec0e55517383
+Git repo name: ots-apex-propose
+Latest commit in repo: 2a87f04712bdeea671340b3feed3e884fe94234c
 Last change in file:
   commit 447163c709ac5cce8780c7ee4a873c69b533c167
   Author: Martin Jambon <martin@r2c.dev>
@@ -51,8 +51,8 @@ Last change in file:
       test suite.
 ---
 File: semgrep-grammars/src/semgrep-sfapex/soql/grammar.js
-Git repo name: ocaml-tree-sitter-semgrep
-Latest commit in repo: 091f5438fc0c15b80217f00e5b94ec0e55517383
+Git repo name: ots-apex-propose
+Latest commit in repo: 2a87f04712bdeea671340b3feed3e884fe94234c
 Last change in file:
   commit 447163c709ac5cce8780c7ee4a873c69b533c167
   Author: Martin Jambon <martin@r2c.dev>
@@ -63,12 +63,12 @@ Last change in file:
       test suite.
 ---
 File: semgrep-grammars/src/semgrep-sfapex/apex/grammar.js
-Git repo name: ocaml-tree-sitter-semgrep
-Latest commit in repo: 091f5438fc0c15b80217f00e5b94ec0e55517383
+Git repo name: ots-apex-propose
+Latest commit in repo: 2a87f04712bdeea671340b3feed3e884fe94234c
 Last change in file:
-  commit 97c49da0e0c8365f7aa8c5353db836f2b77d713f
-  Author: Martin Jambon <martin@r2c.dev>
-  Date:   Thu Dec 15 20:14:07 2022 -0800
+  commit 053ce6863f981e660082ef09f5c326ffb84b8d75
+  Author: Marc-André Laverdière <marc-andre@semgrep.com>
+  Date:   Tue Jul 28 22:43:52 2026 -0600
   
-      Add support for ellipsis in annotation arguments and switch cases
+      Update tree-sitter-apex grammar to v2.3
 ---

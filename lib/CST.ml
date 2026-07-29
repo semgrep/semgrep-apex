@@ -8,454 +8,433 @@
 open! Sexplib.Conv
 open Tree_sitter_run
 
-type pat_snip = Token.t (* pattern [sS][nN][iI][pP][pP][eE][tT] *)
+type tok_pat_tomo = Token.t
 
-type pat_data = Token.t (* pattern [dD][aA][tT][aA] *)
-
-type pat_first = Token.t (* pattern [fF][iI][rR][sS][tT] *)
-
-type pat_suppos =
-  Token.t (* pattern [sS][uU][pP][pP][oO][rR][tT][sS][dD][oO][mM][aA][iI][nN][sS] *)
-
-type pat_view = Token.t (* pattern [vV][iI][eE][wW] *)
-
-type pat_find = Token.t (* pattern [fF][iI][nN][dD] *)
-
-type pat_suppos_ =
-  Token.t (* pattern [sS][uU][pP][pP][oO][rR][tT][sS][dD][eE][lL][eE][gG][aA][tT][eE][sS] *)
-
-type pat_final = Token.t (* pattern [fF][iI][nN][aA][lL] *)
-
-type pat_my_team_terr =
-  Token.t (* pattern [mM][yY][__][tT][eE][aA][mM][__][tT][eE][rR][rR][iI][tT][oO][rR][yY] *)
-
-type currency_literal = Token.t (* pattern \w{3}\d+(\.\d+)? *)
-
-type pat_virt = Token.t (* pattern [vV][iI][rR][tT][uU][aA][lL] *)
-
-type pat_shar = Token.t (* pattern [sS][hH][aA][rR][iI][nN][gG] *)
-
-type pat_in = Token.t (* pattern [iI][nN] *)
-
-type pat_meta = Token.t (* pattern [mM][eE][tT][aA][dD][aA][tT][aA] *)
-
-type pat_user_mode =
-  Token.t (* pattern [uU][sS][eE][rR][__][mM][oO][dD][eE] *)
-
-type pat_prot = Token.t (* pattern [pP][rR][oO][tT][eE][cC][tT][eE][dD] *)
-
-type pat_next_fiscal_year =
-  Token.t (* pattern [nN][eE][xX][tT][__][fF][iI][sS][cC][aA][lL][__][yY][eE][aA][rR] *)
-
-type pat_tola = Token.t (* pattern [tT][oO][lL][aA][bB][eE][lL] *)
-
-type block_comment_explicit = unit (* blank *)
-
-type pat_offset = Token.t (* pattern [oO][fF][fF][sS][eE][tT] *)
-
-type pat_today = Token.t (* pattern [tT][oO][dD][aA][yY] *)
+type tok_pat_netw = Token.t
 
 type semgrep_metavar_ellipsis =
   Token.t (* pattern \$\.\.\.[A-Z_][A-Z_0-9]* *)
 
-type pat_then = Token.t (* pattern [tT][hH][eE][nN] *)
+type tok_lt_pat_2774972_lt = Token.t
 
-type pat_above = Token.t (* pattern [aA][bB][oO][vV][eE] *)
+type tok_pat_next_quar = Token.t
 
-type pat_insert = Token.t (* pattern [iI][nN][sS][eE][rR][tT] *)
+type tok_pat_static = Token.t
 
-type pat_merge = Token.t (* pattern [mM][eE][rR][gG][eE] *)
+type tok_pat_void = Token.t
 
-type pat_count_dist =
-  Token.t (* pattern [cC][oO][uU][nN][tT][__][dD][iI][sS][tT][iI][nN][cC][tT] *)
+type tok_lt_pat_2774972_eq = Token.t
 
-type pat_nulls = Token.t (* pattern [nN][uU][lL][lL][sS] *)
+type tok_pat_next_week = Token.t
 
-type date =
-  Token.t (* pattern [1-4][0-9]{3}-(?:0[1-9]|1[0-2])-(?:[0-2][1-9]|[1-2]0|3[0-1]) *)
+type tok_gt_pat_2774972_gt_pat_2774972_gt_pat_2774972_eq = Token.t
 
-type decimal_floating_point_literal = Token.t
-
-type pat_last_month =
-  Token.t (* pattern [lL][aA][sS][tT][__][mM][oO][nN][tT][hH] *)
-
-type property_navigation = (Token.t (* "?" *) option * Token.t (* "." *))
-
-type pat_cale_month =
-  Token.t (* pattern [cC][aA][lL][eE][nN][dD][aA][rR][__][mM][oO][nN][tT][hH] *)
-
-type pat_unde = Token.t (* pattern [uU][nN][dD][eE][lL][eE][tT][eE] *)
-
-type pat_inclus = Token.t (* pattern [iI][nN][cC][lL][uU][dD][eE][sS] *)
-
-type pat_side = Token.t (* pattern [sS][iI][dD][eE][bB][aA][rR] *)
-
-type pat_dele = Token.t (* pattern [dD][eE][lL][eE][gG][aA][tT][eE][dD] *)
-
-type pat_fields = Token.t (* pattern [fF][iI][eE][lL][dD][sS] *)
-
-type pat_fiscal_month =
-  Token.t (* pattern [fF][iI][sS][cC][aA][lL][__][mM][oO][nN][tT][hH] *)
-
-type pat_when = Token.t (* pattern [wW][hH][eE][nN] *)
-
-type pat_like = Token.t (* pattern [lL][iI][kK][eE] *)
-
-type pat_avg = Token.t (* pattern [aA][vV][gG] *)
-
-type pat_scope = Token.t (* pattern [sS][cC][oO][pP][eE] *)
-
-type pat_sum = Token.t (* pattern [sS][uU][mM] *)
-
-type pat_target_len =
-  Token.t (* pattern [tT][aA][rR][gG][eE][tT][__][lL][eE][nN][gG][tT][hH] *)
-
-type pat_try = Token.t (* pattern [tT][rR][yY] *)
-
-type pat_inst =
-  Token.t (* pattern [iI][nN][sS][tT][aA][nN][cC][eE][oO][fF] *)
-
-type pat_mine = Token.t (* pattern [mM][iI][nN][eE] *)
-
-type date_time =
-  Token.t (* pattern [1-4][0-9]{3}-(?:0[1-9]|1[0-2])-(?:[0-2][1-9]|[1-2]0|3[0-1])T([0-1]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d\d?\d?)?(?:Z|[+-][0-1]\d:[0-5]\d) *)
-
-type pat_while = Token.t (* pattern [wW][hH][iI][lL][eE] *)
-
-type pat_ret = Token.t (* pattern [rR][eE][tT][uU][rR][nN] *)
-
-type pat_with = Token.t (* pattern [wW][iI][tT][hH] *)
-
-type pat_where = Token.t (* pattern [wW][hH][eE][rR][eE] *)
-
-type pat_this_month =
-  Token.t (* pattern [tT][hH][iI][sS][__][mM][oO][nN][tT][hH] *)
-
-type pat_high = Token.t (* pattern [hH][iI][gG][hH][lL][iI][gG][hH][tT] *)
-
-type pat_tran = Token.t (* pattern [tT][rR][aA][nN][sS][iI][eE][nN][tT] *)
-
-type pat_as = Token.t (* pattern [aA][sS] *)
-
-type pat_next_90_days =
-  Token.t (* pattern [nN][eE][xX][tT][__][99][00][__][dD][aA][yY][sS] *)
-
-type pat_super = Token.t (* pattern [sS][uU][pP][eE][rR] *)
-
-type pat_on = Token.t (* pattern [oO][nN] *)
-
-type pat_min = Token.t (* pattern [mM][iI][nN] *)
-
-type pat_mine_and_my_groups =
-  Token.t (* pattern [mM][iI][nN][eE][__][aA][nN][dD][__][mM][yY][__][gG][rR][oO][uU][pP][sS] *)
-
-type pat_list = Token.t (* pattern [lL][iI][sS][tT][vV][iI][eE][wW] *)
-
-type string_literal =
-  Token.t (* pattern "'(\\\\[nNrRtTbBfFuU\"'_%\\\\]|[^\\\\'])*'" *)
-
-type pat_not = Token.t (* pattern [nN][oO][tT] *)
-
-type pat_test =
-  Token.t (* pattern [tT][eE][sS][tT][mM][eE][tT][hH][oO][dD] *)
-
-type pat_typeof = Token.t (* pattern [tT][yY][pP][eE][oO][fF] *)
-
-type pat_desc = Token.t (* pattern [dD][eE][sS][cC] *)
-
-type pat_day_only = Token.t (* pattern [dD][aA][yY][__][oO][nN][lL][yY] *)
-
-type pat_spell_corr =
-  Token.t (* pattern [sS][pP][eE][lL][lL][__][cC][oO][rR][rR][eE][cC][tT][iI][oO][nN] *)
-
-type pat_ref = Token.t (* pattern [rR][eE][fF][eE][rR][eE][nN][cC][eE] *)
-
-type pat_public = Token.t (* pattern [pP][uU][bB][lL][iI][cC] *)
-
-type pat_last = Token.t (* pattern [lL][aA][sS][tT] *)
-
-type pat_upsert = Token.t (* pattern [uU][pP][sS][eE][rR][tT] *)
-
-type pat_void = Token.t (* pattern [vV][oO][iI][dD] *)
-
-type pat_netw = Token.t (* pattern [nN][eE][tT][wW][oO][rR][kK] *)
-
-type pat_below = Token.t (* pattern [bB][eE][lL][oO][wW] *)
-
-type line_comment_explicit = unit (* blank *)
-
-type apex_identifier_ = Token.t (* pattern [\p{L}_$][\p{L}\p{Nd}_$]* *)
-
-type pat_imples =
-  Token.t (* pattern [iI][mM][pP][lL][eE][mM][eE][nN][tT][sS] *)
-
-type pat_stan = Token.t (* pattern [sS][tT][aA][nN][dD][aA][rR][dD] *)
-
-type pat_or = Token.t (* pattern [oO][rR] *)
-
-type pat_cate = Token.t (* pattern [cC][aA][tT][eE][gG][oO][rR][yY] *)
-
-type pat_before = Token.t (* pattern [bB][eE][fF][oO][rR][eE] *)
-
-type pat_email = Token.t (* pattern [eE][mM][aA][iI][lL] *)
-
-type pat_if = Token.t (* pattern [iI][fF] *)
-
-type pat_rows = Token.t (* pattern [rR][oO][wW][sS] *)
-
-type pat_else = Token.t (* pattern [eE][lL][sS][eE] *)
-
-type pat_week_in_year =
-  Token.t (* pattern [wW][eE][eE][kK][__][iI][nN][__][yY][eE][aA][rR] *)
-
-type pat_limit = Token.t (* pattern [lL][iI][mM][iI][tT] *)
-
-type pat_next_month =
-  Token.t (* pattern [nN][eE][xX][tT][__][mM][oO][nN][tT][hH] *)
-
-type pat_trac = Token.t (* pattern [tT][rR][aA][cC][kK][iI][nN][gG] *)
+type tok_pat_fina = Token.t
 
 type block_comment = Token.t
 
-type pat_dist = Token.t (* pattern [dD][iI][sS][tT][aA][nN][cC][eE] *)
+type tok_pat_suppos = Token.t
 
-type pat_rollup = Token.t (* pattern [rR][oO][lL][lL][uU][pP] *)
+type tok_pat_my_terr = Token.t
 
-type pat_inte = Token.t (* pattern [iI][nN][tT][eE][rR][fF][aA][cC][eE] *)
+type tok_pat_before_pat_71a8f9f_pat_update = Token.t
 
-type pat_set = Token.t (* pattern [sS][eE][tT] *)
+type tok_pat_exclus = Token.t
 
-type decimal = Token.t (* pattern -?\d+(\.\d+)? *)
+type tok_pat_snip = Token.t
 
-type pat_last_fiscal_quar =
-  Token.t (* pattern [lL][aA][sS][tT][__][fF][iI][sS][cC][aA][lL][__][qQ][uU][aA][rR][tT][eE][rR] *)
+type tok_pat_last_quar = Token.t
 
-type pat_for = Token.t (* pattern [fF][oO][rR] *)
+type tok_pat_global = Token.t
 
-type pat_pric =
-  Token.t (* pattern [pP][rR][iI][cC][eE][bB][oO][oO][kK][iI][dD] *)
+type tok_pat_prot = Token.t
 
-type pat_last_fiscal_year =
-  Token.t (* pattern [lL][aA][sS][tT][__][fF][iI][sS][cC][aA][lL][__][yY][eE][aA][rR] *)
+type tok_pat_inhe_pat_71a8f9f_pat_shar = Token.t
 
-type pat_this_quar =
-  Token.t (* pattern [tT][hH][iI][sS][__][qQ][uU][aA][rR][tT][eE][rR] *)
+type tok_pat_priv = Token.t
 
-type pat_at = Token.t (* pattern [aA][tT] *)
+type tok_pat_this_week = Token.t
 
-type pat_static = Token.t (* pattern [sS][tT][aA][tT][iI][cC] *)
+type tok_pat_unde = Token.t
 
-type pat_fiscal_quar =
-  Token.t (* pattern [fF][iI][sS][cC][aA][lL][__][qQ][uU][aA][rR][tT][eE][rR] *)
+type tok_pat_nulls_pat_71a8f9f_pat_last = Token.t
 
-type pat_tomo = Token.t (* pattern [tT][oO][mM][oO][rR][rR][oO][wW] *)
+type tok_pat_catch = Token.t
 
-type pat_geol =
-  Token.t (* pattern [gG][eE][oO][lL][oO][cC][aA][tT][iI][oO][nN] *)
+type tok_pat_ever = Token.t
 
-type pat_day_in_week =
-  Token.t (* pattern [dD][aA][yY][__][iI][nN][__][wW][eE][eE][kK] *)
+type tok_pat_trig = Token.t
 
-type pat_last_week =
-  Token.t (* pattern [lL][aA][sS][tT][__][wW][eE][eE][kK] *)
+type tok_pat_inclus = Token.t
 
-type pat_divi = Token.t (* pattern [dD][iI][vV][iI][sS][iI][oO][nN] *)
+type block_comment_explicit = unit (* blank *)
 
-type pat_abst = Token.t (* pattern [aA][bB][sS][tT][rR][aA][cC][tT] *)
+type tok_pat_desc = Token.t
 
-type pat_custom = Token.t (* pattern [cC][uU][sS][tT][oO][mM] *)
+type tok_pat_this_fiscal_quar = Token.t
 
-type pat_userid = Token.t (* pattern [uU][sS][eE][rR][iI][dD] *)
+type tok_pat_select = Token.t
 
-type pat_over = Token.t (* pattern [oO][vV][eE][rR][rR][iI][dD][eE] *)
+type tok_pat_below = Token.t
 
-type pat_fina = Token.t (* pattern [fF][iI][nN][aA][lL][lL][yY] *)
+type tok_pat_name = Token.t
 
-type pat_trig = Token.t (* pattern [tT][rR][iI][gG][gG][eE][rR] *)
+type tok_pat_throw = Token.t
 
-type pat_cale_quar =
-  Token.t (* pattern [cC][aA][lL][eE][nN][dD][aA][rR][__][qQ][uU][aA][rR][tT][eE][rR] *)
+type tok_gt_pat_2774972_gt_pat_2774972_eq = Token.t
 
-type pat_this_week =
-  Token.t (* pattern [tT][hH][iI][sS][__][wW][eE][eE][kK] *)
+type tok_lt_pat_2774972_lt_pat_2774972_eq = Token.t
 
-type pat_throw = Token.t (* pattern [tT][hH][rR][oO][wW] *)
+type tok_pat_system_mode = Token.t
 
-type pat_ever =
-  Token.t (* pattern [eE][vV][eE][rR][yY][tT][hH][iI][nN][gG] *)
+type tok_pat_update = Token.t
 
-type pat_cube = Token.t (* pattern [cC][uU][bB][eE] *)
+type tok_pat_e8c36c5 = Token.t
 
-type pat_hour_in_day =
-  Token.t (* pattern [hH][oO][uU][rR][__][iI][nN][__][dD][aA][yY] *)
+type tok_pat_meta = Token.t
 
-type pat_day_in_month =
-  Token.t (* pattern [dD][aA][yY][__][iI][nN][__][mM][oO][nN][tT][hH] *)
+type tok_pat_next_fiscal_year = Token.t
 
-type pat_last_90_days =
-  Token.t (* pattern [lL][aA][sS][tT][__][99][00][__][dD][aA][yY][sS] *)
+type tok_pat_not_pat_71a8f9f_pat_in = Token.t
+
+type tok_pat_retu = Token.t
+
+type tok_pat_webs = Token.t
+
+type tok_pat_class = Token.t
+
+type tok_pat_false = Token.t
 
 type dimensions =
   (Token.t (* "[" *) * Token.t (* "]" *)) list (* one or more *)
 
-type pat_cale_year =
-  Token.t (* pattern [cC][aA][lL][eE][nN][dD][aA][rR][__][yY][eE][aA][rR] *)
+type tok_pat_team = Token.t
 
-type pat_last_year =
-  Token.t (* pattern [lL][aA][sS][tT][__][yY][eE][aA][rR] *)
+type tok_pat_limit = Token.t
 
-type pat_end = Token.t (* pattern [eE][nN][dD] *)
+type tok_pat_test = Token.t
 
-type pat_format = Token.t (* pattern [fF][oO][rR][mM][aA][tT] *)
+type tok_pat_target_len = Token.t
 
-type pat_switch = Token.t (* pattern [sS][wW][iI][tT][cC][hH] *)
+type tok_pat_order_pat_71a8f9f_pat_by = Token.t
 
-type pat_priv = Token.t (* pattern [pP][rR][iI][vV][aA][tT][eE] *)
+type tok_pat_with_pat_71a8f9f_pat_shar = Token.t
 
-type pat_count = Token.t (* pattern [cC][oO][uU][nN][tT] *)
+type tok_pat_asc = Token.t
 
-type pat_this_fiscal_quar =
-  Token.t (* pattern [tT][hH][iI][sS][__][fF][iI][sS][cC][aA][lL][__][qQ][uU][aA][rR][tT][eE][rR] *)
+type tok_pat_ref = Token.t
+
+type tok_pat_geol = Token.t
+
+type tok_pat_next_month = Token.t
+
+type tok_pat_try = Token.t
+
+type tok_pat_insert = Token.t
+
+type tok_pat_extends = Token.t
+
+type tok_pat_fields = Token.t
+
+type tok_pat_email = Token.t
+
+type tok_pat_while = Token.t
+
+type date_time =
+  Token.t (* pattern [1-4][0-9]{3}-(?:0[1-9]|1[0-2])-(?:[0-2][1-9]|[1-2]0|3[0-1])T([0-1]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d\d?\d?)?(?:Z|[+-][0-1]\d:[0-5]\d) *)
+
+type tok_pat_true = Token.t
+
+type tok_pat_imples = Token.t
+
+type tok_pat_nulls_pat_71a8f9f_pat_first = Token.t
+
+type tok_pat_secu_enfo = Token.t
+
+type tok_pat_new = Token.t
+
+type tok_pat_like = Token.t
+
+type update_operator = [
+    `PLUSPLUS of Token.t (* "++" *)
+  | `DASHDASH of Token.t (* "--" *)
+]
+
+type tok_pat_tran = Token.t
+
+type tok_pat_userid = Token.t
+
+type tok_pat_last_week = Token.t
+
+type tok_pat_custom = Token.t
+
+type tok_pat_side = Token.t
+
+type tok_pat_suppos_ = Token.t
+
+type decimal = Token.t (* pattern -?\d+(\.\d+)? *)
+
+type tok_pat_for = Token.t
+
+type tok_pat_before_pat_71a8f9f_pat_insert = Token.t
+
+type tok_pat_next_90_days = Token.t
+
+type tok_pat_inst = Token.t
+
+type tok_pat_where = Token.t
+
+type tok_pat_before_pat_71a8f9f_pat_delete = Token.t
+
+type tok_pat_merge = Token.t
+
+type tok_pat_this_month = Token.t
 
 type term = Token.t (* pattern "(\\\\\\'|[^'])+" *)
 
-type pat_after = Token.t (* pattern [aA][fF][tT][eE][rR] *)
+type apex_identifier_ = Token.t (* pattern [\p{L}_$][\p{L}\p{Nd}_$]* *)
 
-type pat_next_year =
-  Token.t (* pattern [nN][eE][xX][tT][__][yY][eE][aA][rR] *)
+type tok_pat_system = Token.t
 
-type pat_extends = Token.t (* pattern [eE][xX][tT][eE][nN][dD][sS] *)
+type tok_pat_else = Token.t
 
-type pat_update = Token.t (* pattern [uU][pP][dD][aA][tT][eE] *)
+type tok_pat_vers = Token.t
 
-type pat_this_year =
-  Token.t (* pattern [tT][hH][iI][sS][__][yY][eE][aA][rR] *)
+type tok_pat_group_pat_71a8f9f_pat_by = Token.t
 
-type pat_view_ = Token.t (* pattern [vV][iI][eE][wW][sS][tT][aA][tT] *)
+type tok_pat_reco = Token.t
 
-type pat_fiscal_year =
-  Token.t (* pattern [fF][iI][sS][cC][aA][lL][__][yY][eE][aA][rR] *)
+type tok_pat_maxd = Token.t
 
-type pat_my_terr =
-  Token.t (* pattern [mM][yY][__][tT][eE][rR][rR][iI][tT][oO][rR][yY] *)
+type tok_pat_cont = Token.t
 
-type tok_choice_pat_last_n_days = Token.t
+type tok_pat_my_team_terr = Token.t
 
-type pat_do = Token.t (* pattern [dD][oO] *)
+type tok_pat_dele = Token.t
 
-type pat_true = Token.t (* pattern [tT][rR][uU][eE] *)
+type tok_pat_abst = Token.t
 
-type pat_by = Token.t (* pattern [bB][yY] *)
+type tok_pat_last_fiscal_year = Token.t
 
-type pat_above_or_below =
-  Token.t (* pattern [aA][bB][oO][vV][eE][__][oO][rR][__][bB][eE][lL][oO][wW] *)
+type tok_pat_delete = Token.t
 
-type pat_last_quar =
-  Token.t (* pattern [lL][aA][sS][tT][__][qQ][uU][aA][rR][tT][eE][rR] *)
+type tok_pat_over = Token.t
 
-type pat_from = Token.t (* pattern [fF][rR][oO][mM] *)
+type tok_pat_user_mode = Token.t
 
-type pat_team = Token.t (* pattern [tT][eE][aA][mM] *)
+type tok_pat_next_fiscal_quar = Token.t
 
-type pat_and = Token.t (* pattern [aA][nN][dD] *)
+type tok_pat_above = Token.t
 
-type pat_phone = Token.t (* pattern [pP][hH][oO][nN][eE] *)
+type tok_pat_public = Token.t
 
-type pat_this = Token.t (* pattern [tT][hH][iI][sS] *)
+type tok_pat_after_pat_71a8f9f_pat_unde = Token.t
 
-type pat_week_in_month =
-  Token.t (* pattern [wW][eE][eE][kK][__][iI][nN][__][mM][oO][nN][tT][hH] *)
+type tok_pat_yest = Token.t
 
-type pat_next_week =
-  Token.t (* pattern [nN][eE][xX][tT][__][wW][eE][eE][kK] *)
+type tok_pat_divi = Token.t
 
-type pat_having = Token.t (* pattern [hH][aA][vV][iI][nN][gG] *)
-
-type pat_next_quar =
-  Token.t (* pattern [nN][eE][xX][tT][__][qQ][uU][aA][rR][tT][eE][rR] *)
-
-type pat_next_fiscal_quar =
-  Token.t (* pattern [nN][eE][xX][tT][__][fF][iI][sS][cC][aA][lL][__][qQ][uU][aA][rR][tT][eE][rR] *)
-
-type pat_asc = Token.t (* pattern [aA][sS][cC] *)
-
-type pat_null = Token.t (* pattern [nN][uU][lL][lL] *)
-
-type pat_global = Token.t (* pattern [gG][lL][oO][bB][aA][lL] *)
-
-type pat_max = Token.t (* pattern [mM][aA][xX] *)
-
-type pat_all = Token.t (* pattern [aA][lL][lL] *)
-
-type pat_reco =
-  Token.t (* pattern [rR][eE][cC][oO][rR][dD][vV][iI][sS][iI][bB][iI][lL][iI][tT][yY][cC][oO][nN][tT][eE][xX][tT] *)
-
-type pat_cont = Token.t (* pattern [cC][oO][nN][tT][iI][nN][uU][eE] *)
-
-type pat_get = Token.t (* pattern [gG][eE][tT] *)
-
-type pat_select = Token.t (* pattern [sS][eE][lL][eE][cC][tT] *)
-
-type pat_conv =
-  Token.t (* pattern [cC][oO][nN][vV][eE][rR][tT][cC][uU][rR][rR][eE][nN][cC][yY] *)
-
-type pat_inhe = Token.t (* pattern [iI][nN][hH][eE][rR][iI][tT][eE][dD] *)
-
-type pat_maxd =
-  Token.t (* pattern [mM][aA][xX][dD][eE][sS][cC][rR][iI][pP][tT][oO][rR][pP][eE][rR][rR][eE][cC][oO][rR][dD] *)
-
-type pat_name = Token.t (* pattern [nN][aA][mM][eE] *)
-
-type pat_catch = Token.t (* pattern [cC][aA][tT][cC][hH] *)
-
-type semgrep_metavar = Token.t (* pattern \$[A-Z_][A-Z_0-9]* *)
-
-type pat_retu = Token.t (* pattern [rR][eE][tT][uU][rR][nN][iI][nN][gG] *)
-
-type pat_system_mode =
-  Token.t (* pattern [sS][yY][sS][tT][eE][mM][__][mM][oO][dD][eE] *)
-
-type pat_using = Token.t (* pattern [uU][sS][iI][nN][gG] *)
-
-type pat_class = Token.t (* pattern [cC][lL][aA][sS][sS] *)
-
-type pat_e8c36c5 =
-  Token.t (* pattern [sS][yY][sS][tT][eE][mM][..][rR][uU][nN][aA][sS] *)
-
-type pat_exclus = Token.t (* pattern [eE][xX][cC][lL][uU][dD][eE][sS] *)
-
-type pat_order = Token.t (* pattern [oO][rR][dD][eE][rR] *)
-
-type pat_yest = Token.t (* pattern [yY][eE][sS][tT][eE][rR][dD][aA][yY] *)
-
-type pat_false = Token.t (* pattern [fF][aA][lL][sS][eE] *)
-
-type pat_grou = Token.t (* pattern [gG][rR][oO][uU][pP][iI][nN][gG] *)
-
-type pat_enum = Token.t (* pattern [eE][nN][uU][mM] *)
-
-type pat_new = Token.t (* pattern [nN][eE][wW] *)
-
-type pat_this_fiscal_year =
-  Token.t (* pattern [tT][hH][iI][sS][__][fF][iI][sS][cC][aA][lL][__][yY][eE][aA][rR] *)
-
-type pat_group = Token.t (* pattern [gG][rR][oO][uU][pP] *)
+type string_literal =
+  Token.t (* pattern "'(\\\\[nNrRtTbBfFuU\"'_%\\\\]|[^\\\\'])*'" *)
 
 type int_ = Token.t
 
-type pat_with_ = Token.t (* pattern [wW][iI][tT][hH][oO][uU][tT] *)
+type semgrep_metavar = Token.t (* pattern \$[A-Z_][A-Z_0-9]* *)
 
-type pat_secu_enfo =
-  Token.t (* pattern [sS][eE][cC][uU][rR][iI][tT][yY][__][eE][nN][fF][oO][rR][cC][eE][dD] *)
+type tok_pat_spell_corr = Token.t
 
-type pat_brk = Token.t (* pattern [bB][rR][eE][aA][kK] *)
+type tok_pat_last_90_days = Token.t
 
-type pat_day_in_year =
-  Token.t (* pattern [dD][aA][yY][__][iI][nN][__][yY][eE][aA][rR] *)
+type tok_gt_pat_2774972_gt_pat_2774972_gt = Token.t
+
+type tok_pat_requ = Token.t
+
+type tok_pat_pack = Token.t
+
+type tok_pat_pric = Token.t
+
+type tok_pat_at = Token.t
+
+type tok_pat_data_pat_71a8f9f_pat_cate = Token.t
+
+type tok_pat_this_year = Token.t
+
+type currency_literal = Token.t (* pattern \w{3}\d+(\.\d+)? *)
+
+type tok_pat_do = Token.t
+
+type date =
+  Token.t (* pattern [1-4][0-9]{3}-(?:0[1-9]|1[0-2])-(?:[0-2][1-9]|[1-2]0|3[0-1]) *)
+
+type tok_pat_after_pat_71a8f9f_pat_delete = Token.t
+
+type tok_pat_next_year = Token.t
+
+type tok_pat_last_month = Token.t
+
+type tok_pat_on = Token.t
+
+type tok_pat_typeof = Token.t
 
 type line_comment = Token.t
 
-type pat_delete = Token.t (* pattern [dD][eE][lL][eE][tT][eE] *)
+type tok_pat_if = Token.t
+
+type tok_pat_virt = Token.t
+
+type tok_gt_pat_2774972_eq = Token.t
+
+type tok_pat_set = Token.t
+
+type tok_pat_phone = Token.t
+
+type tok_pat_super = Token.t
+
+type tok_pat_above_or_below = Token.t
+
+type tok_pat_final = Token.t
+
+type tok_pat_user = Token.t
+
+type tok_pat_ret = Token.t
+
+type tok_pat_dist = Token.t
+
+type tok_pat_after_pat_71a8f9f_pat_insert = Token.t
+
+type tok_pat_null = Token.t
+
+type tok_pat_last_fiscal_quar = Token.t
+
+type tok_pat_offset = Token.t
+
+type tok_pat_switch = Token.t
+
+type tok_pat_high = Token.t
+
+type tok_pat_as = Token.t
+
+type tok_pat_having = Token.t
+
+type tok_pat_get = Token.t
+
+type tok_pat_in = Token.t
+
+type tok_pat_all = Token.t
+
+type tok_pat_end = Token.t
+
+type tok_pat_view_ = Token.t
+
+type line_comment_explicit = unit (* blank *)
+
+type tok_pat_last_year = Token.t
+
+type tok_pat_after_pat_71a8f9f_pat_update = Token.t
+
+type tok_pat_mine_and_my_groups = Token.t
+
+type tok_pat_view = Token.t
+
+type tok_pat_brk = Token.t
+
+type tok_tok_pat_java_pat_2774972_colon = Token.t
+
+type tok_pat_enum = Token.t
+
+type tok_pat_find = Token.t
+
+type pat_217c202 = Token.t (* pattern \d+ *)
+
+type tok_pat_this_quar = Token.t
+
+type tok_pat_list = Token.t
+
+type tok_pat_when = Token.t
+
+type tok_pat_trac = Token.t
+
+type tok_pat_not = Token.t
+
+type tok_pat_stan = Token.t
+
+type tok_choice_tok_pat_last_n_days = Token.t
+
+type tok_pat_inte = Token.t
+
+type tok_pat_this = Token.t
+
+type tok_gt_pat_2774972_gt = Token.t
+
+type tok_pat_all_pat_71a8f9f_pat_rows = Token.t
+
+type tok_pat_using = Token.t
+
+type tok_pat_with_pat_71a8f9f_pat_shar_ = Token.t
+
+type tok_pat_upsert = Token.t
+
+type tok_pat_from = Token.t
+
+type tok_pat_or = Token.t
+
+type tok_pat_this_fiscal_year = Token.t
+
+type tok_pat_and = Token.t
+
+type tok_pat_using_pat_71a8f9f_pat_scope = Token.t
+
+type tok_pat_then = Token.t
+
+type tok_pat_mine = Token.t
+
+type tok_pat_with = Token.t
+
+type tok_pat_today = Token.t
+
+type decimal_floating_point_literal = Token.t
+
+type static = tok_pat_static (*tok*)
+
+type void_type = tok_pat_void (*tok*)
+
+type before_update = tok_pat_before_pat_71a8f9f_pat_update
+
+type global = tok_pat_global (*tok*)
+
+type protected = tok_pat_prot (*tok*)
+
+type inherited_sharing = tok_pat_inhe_pat_71a8f9f_pat_shar
+
+type private_ = tok_pat_priv (*tok*)
+
+type undelete = tok_pat_unde (*tok*)
+
+type update = tok_pat_update (*tok*)
+
+type webservice = tok_pat_webs (*tok*)
+
+type testmethod = tok_pat_test (*tok*)
+
+type with_sharing = tok_pat_with_pat_71a8f9f_pat_shar
+
+type order_direction = [
+    `Tok_pat_asc of tok_pat_asc (*tok*)
+  | `Tok_pat_desc of tok_pat_desc (*tok*)
+]
+
+type insert = tok_pat_insert (*tok*)
+
+type boolean = [
+    `Tok_pat_true of tok_pat_true (*tok*)
+  | `Tok_pat_false of tok_pat_false (*tok*)
+]
+
+type order_null_direction = [
+    `Tok_pat_nulls_pat_71a8f9f_pat_first of
+      tok_pat_nulls_pat_71a8f9f_pat_first
+  | `Tok_pat_nulls_pat_71a8f9f_pat_last of tok_pat_nulls_pat_71a8f9f_pat_last
+]
 
 type value_comparison_operator = [
     `EQ of Token.t (* "=" *)
@@ -465,208 +444,166 @@ type value_comparison_operator = [
   | `LTEQ of Token.t (* "<=" *)
   | `GT of Token.t (* ">" *)
   | `GTEQ of Token.t (* ">=" *)
-  | `Pat_like of pat_like
+  | `Tok_pat_like of tok_pat_like (*tok*)
 ]
 
-type with_highlight = pat_high
+type transient = tok_pat_tran (*tok*)
 
-type super = pat_super
+type before_insert = tok_pat_before_pat_71a8f9f_pat_insert
 
-type order_null_direciton = [
-    `Pat_nulls_pat_first of (pat_nulls * pat_first)
-  | `Pat_nulls_pat_last of (pat_nulls * pat_last)
-]
+type before_delete = tok_pat_before_pat_71a8f9f_pat_delete
 
-type void_type = pat_void
+type merge = tok_pat_merge (*tok*)
 
-type count_expression = (pat_count * Token.t (* "(" *) * Token.t (* ")" *))
+type system = tok_pat_system (*tok*)
 
-type for_type = [
-    `Pat_update of pat_update
-  | `Pat_ref of pat_ref
-  | `Pat_view of pat_view
-]
+type abstract = tok_pat_abst (*tok*)
 
-type update_type = [ `Pat_trac of pat_trac | `Pat_view_ of pat_view_ ]
+type delete = tok_pat_delete (*tok*)
 
-type with_data_cat_filter_type = [
-    `Pat_at of pat_at
-  | `Pat_above of pat_above
-  | `Pat_below of pat_below
-  | `Pat_above_or_below of pat_above_or_below
-]
+type override = tok_pat_over (*tok*)
 
-type using_scope_type = [
-    `Pat_dele of pat_dele
-  | `Pat_ever of pat_ever
-  | `Pat_mine of pat_mine
-  | `Pat_mine_and_my_groups of pat_mine_and_my_groups
-  | `Pat_my_terr of pat_my_terr
-  | `Pat_my_team_terr of pat_my_team_terr
-  | `Pat_team of pat_team
-]
+type public = tok_pat_public (*tok*)
 
-type this = pat_this
-
-type order_direction = [ `Pat_asc of pat_asc | `Pat_desc of pat_desc ]
-
-type null_literal = pat_null
-
-type all_rows_clause = (pat_all * pat_rows)
-
-type fields_type = [
-    `Pat_all of pat_all
-  | `Pat_custom of pat_custom
-  | `Pat_stan of pat_stan
-]
-
-type in_type = [
-    `Pat_all of pat_all
-  | `Pat_email of pat_email
-  | `Pat_name of pat_name
-  | `Pat_phone of pat_phone
-  | `Pat_side of pat_side
-]
+type after_undelete = tok_pat_after_pat_71a8f9f_pat_unde
 
 type identifier = [
     `Semg_meta of semgrep_metavar (*tok*)
   | `Apex_id_ of apex_identifier_ (*tok*)
 ]
 
-type set_comparison_operator = [
-    `Pat_in of pat_in
-  | `Pat_not_pat_in of (pat_not * pat_in)
-  | `Pat_inclus of pat_inclus
-  | `Pat_exclus of pat_exclus
+type after_delete = tok_pat_after_pat_71a8f9f_pat_delete
+
+type property_navigation = [
+    `Safe_navi_op of Token.t (* "?." *)
+  | `DOT of Token.t (* "." *)
 ]
 
-type boolean = [ `Pat_true of pat_true | `Pat_false of pat_false ]
+type virtual_ = tok_pat_virt (*tok*)
+
+type super = tok_pat_super (*tok*)
+
+type with_data_cat_filter_type = [
+    `Tok_pat_at of tok_pat_at (*tok*)
+  | `Tok_pat_above of tok_pat_above (*tok*)
+  | `Tok_pat_below of tok_pat_below (*tok*)
+  | `Tok_pat_above_or_below of tok_pat_above_or_below (*tok*)
+]
+
+type final = tok_pat_final (*tok*)
+
+type user = tok_pat_user (*tok*)
+
+type after_insert = tok_pat_after_pat_71a8f9f_pat_insert
+
+type null_literal = tok_pat_null (*tok*)
+
+type with_highlight = tok_pat_high (*tok*)
+
+type set_comparison_operator = [
+    `Tok_pat_in of tok_pat_in (*tok*)
+  | `Tok_pat_not_pat_71a8f9f_pat_in of tok_pat_not_pat_71a8f9f_pat_in
+  | `Tok_pat_inclus of tok_pat_inclus (*tok*)
+  | `Tok_pat_exclus of tok_pat_exclus (*tok*)
+]
+
+type in_type = [
+    `Tok_pat_all of tok_pat_all (*tok*)
+  | `Tok_pat_email of tok_pat_email (*tok*)
+  | `Tok_pat_name of tok_pat_name (*tok*)
+  | `Tok_pat_phone of tok_pat_phone (*tok*)
+  | `Tok_pat_side of tok_pat_side (*tok*)
+]
+
+type after_update = tok_pat_after_pat_71a8f9f_pat_update
+
+type version_number = (pat_217c202 * Token.t (* "." *) * pat_217c202)
+
+type update_type = [
+    `Tok_pat_trac of tok_pat_trac (*tok*)
+  | `Tok_pat_view_ of tok_pat_view_ (*tok*)
+]
+
+type fields_type = [
+    `Tok_pat_all of tok_pat_all (*tok*)
+  | `Tok_pat_custom of tok_pat_custom (*tok*)
+  | `Tok_pat_stan of tok_pat_stan (*tok*)
+]
+
+type this = tok_pat_this (*tok*)
+
+type all_rows_clause = tok_pat_all_pat_71a8f9f_pat_rows
+
+type without_sharing = tok_pat_with_pat_71a8f9f_pat_shar_
+
+type upsert = tok_pat_upsert (*tok*)
+
+type using_scope_type = [
+    `Tok_pat_dele of tok_pat_dele (*tok*)
+  | `Tok_pat_ever of tok_pat_ever (*tok*)
+  | `Tok_pat_mine of tok_pat_mine (*tok*)
+  | `Tok_pat_mine_and_my_groups of tok_pat_mine_and_my_groups (*tok*)
+  | `Tok_pat_my_terr of tok_pat_my_terr (*tok*)
+  | `Tok_pat_my_team_terr of tok_pat_my_team_terr (*tok*)
+  | `Tok_pat_team of tok_pat_team (*tok*)
+]
 
 type date_literal = [
-    `Pat_yest of pat_yest
-  | `Pat_today of pat_today
-  | `Pat_tomo of pat_tomo
-  | `Pat_last_week of pat_last_week
-  | `Pat_this_week of pat_this_week
-  | `Pat_next_week of pat_next_week
-  | `Pat_last_month of pat_last_month
-  | `Pat_this_month of pat_this_month
-  | `Pat_next_month of pat_next_month
-  | `Pat_last_90_days of pat_last_90_days
-  | `Pat_next_90_days of pat_next_90_days
-  | `Pat_this_quar of pat_this_quar
-  | `Pat_last_quar of pat_last_quar
-  | `Pat_next_quar of pat_next_quar
-  | `Pat_this_year of pat_this_year
-  | `Pat_last_year of pat_last_year
-  | `Pat_next_year of pat_next_year
-  | `Pat_this_fiscal_quar of pat_this_fiscal_quar
-  | `Pat_last_fiscal_quar of pat_last_fiscal_quar
-  | `Pat_next_fiscal_quar of pat_next_fiscal_quar
-  | `Pat_this_fiscal_year of pat_this_fiscal_year
-  | `Pat_last_fiscal_year of pat_last_fiscal_year
-  | `Pat_next_fiscal_year of pat_next_fiscal_year
+    `Tok_pat_yest of tok_pat_yest (*tok*)
+  | `Tok_pat_today of tok_pat_today (*tok*)
+  | `Tok_pat_tomo of tok_pat_tomo (*tok*)
+  | `Tok_pat_last_week of tok_pat_last_week (*tok*)
+  | `Tok_pat_this_week of tok_pat_this_week (*tok*)
+  | `Tok_pat_next_week of tok_pat_next_week (*tok*)
+  | `Tok_pat_last_month of tok_pat_last_month (*tok*)
+  | `Tok_pat_this_month of tok_pat_this_month (*tok*)
+  | `Tok_pat_next_month of tok_pat_next_month (*tok*)
+  | `Tok_pat_last_90_days of tok_pat_last_90_days (*tok*)
+  | `Tok_pat_next_90_days of tok_pat_next_90_days (*tok*)
+  | `Tok_pat_this_quar of tok_pat_this_quar (*tok*)
+  | `Tok_pat_last_quar of tok_pat_last_quar (*tok*)
+  | `Tok_pat_next_quar of tok_pat_next_quar (*tok*)
+  | `Tok_pat_this_year of tok_pat_this_year (*tok*)
+  | `Tok_pat_last_year of tok_pat_last_year (*tok*)
+  | `Tok_pat_next_year of tok_pat_next_year (*tok*)
+  | `Tok_pat_this_fiscal_quar of tok_pat_this_fiscal_quar (*tok*)
+  | `Tok_pat_last_fiscal_quar of tok_pat_last_fiscal_quar (*tok*)
+  | `Tok_pat_next_fiscal_quar of tok_pat_next_fiscal_quar (*tok*)
+  | `Tok_pat_this_fiscal_year of tok_pat_this_fiscal_year (*tok*)
+  | `Tok_pat_last_fiscal_year of tok_pat_last_fiscal_year (*tok*)
+  | `Tok_pat_next_fiscal_year of tok_pat_next_fiscal_year (*tok*)
 ]
 
-type modifier = [
-    `Pat_global of pat_global
-  | `Pat_public of pat_public
-  | `Pat_test of pat_test
-  | `Pat_prot of pat_prot
-  | `Pat_over of pat_over
-  | `Pat_priv of pat_priv
-  | `Pat_virt of pat_virt
-  | `Pat_abst of pat_abst
-  | `Pat_static of pat_static
-  | `Pat_final of pat_final
-  | `Pat_tran of pat_tran
-  | `Pat_with_pat_shar of (pat_with * pat_shar)
-  | `Pat_with__pat_shar of (pat_with_ * pat_shar)
-  | `Pat_inhe_pat_shar of (pat_inhe * pat_shar)
+type for_type = [
+    `Tok_pat_update of update
+  | `Tok_pat_ref of tok_pat_ref (*tok*)
+  | `Tok_pat_view of tok_pat_view (*tok*)
 ]
 
-type function_name = [
-    `Pat_avg of pat_avg
-  | `Pat_count of pat_count
-  | `Pat_count_dist of pat_count_dist
-  | `Pat_min of pat_min
-  | `Pat_max of pat_max
-  | `Pat_sum of pat_sum
-  | `Pat_grou of pat_grou
-  | `Pat_format of pat_format
-  | `Pat_conv of pat_conv
-  | `Pat_tola of pat_tola
-  | `Pat_cale_month of pat_cale_month
-  | `Pat_cale_quar of pat_cale_quar
-  | `Pat_cale_year of pat_cale_year
-  | `Pat_day_in_month of pat_day_in_month
-  | `Pat_day_in_week of pat_day_in_week
-  | `Pat_day_in_year of pat_day_in_year
-  | `Pat_day_only of pat_day_only
-  | `Pat_fiscal_month of pat_fiscal_month
-  | `Pat_fiscal_quar of pat_fiscal_quar
-  | `Pat_fiscal_year of pat_fiscal_year
-  | `Pat_hour_in_day of pat_hour_in_day
-  | `Pat_week_in_month of pat_week_in_month
-  | `Pat_week_in_year of pat_week_in_year
+type with_record_visibility_param = [
+    `Tok_pat_maxd_EQ_int of (
+        tok_pat_maxd (*tok*) * Token.t (* "=" *) * int_ (*tok*)
+    )
+  | `Tok_pat_suppos_EQ_bool of (
+        tok_pat_suppos (*tok*) * Token.t (* "=" *) * boolean
+    )
+  | `Tok_pat_suppos__EQ_bool of (
+        tok_pat_suppos_ (*tok*) * Token.t (* "=" *) * boolean
+    )
 ]
 
-type trigger_event = [
-    `Pat_before_pat_insert of (pat_before * pat_insert)
-  | `Pat_before_pat_update of (pat_before * pat_update)
-  | `Pat_before_pat_delete of (pat_before * pat_delete)
-  | `Pat_after_pat_insert of (pat_after * pat_insert)
-  | `Pat_after_pat_update of (pat_after * pat_update)
-  | `Pat_after_pat_delete of (pat_after * pat_delete)
-  | `Pat_after_pat_unde of (pat_after * pat_unde)
-]
+type merge_dml_type = merge
 
 type dml_type = [
-    `Pat_insert of pat_insert
-  | `Pat_update of pat_update
-  | `Pat_delete of pat_delete
-  | `Pat_unde of pat_unde
+    `Insert of insert
+  | `Update of update
+  | `Delete of delete
+  | `Unde of undelete
 ]
 
-type for_clause = (
-    pat_for
-  * for_type
-  * (Token.t (* "," *) * for_type) list (* zero or more *)
-)
+type function_name = identifier
 
-type update_clause = (
-    pat_update
-  * update_type
-  * (Token.t (* "," *) * update_type) list (* zero or more *)
-)
-
-type soql_using_clause = (pat_using * pat_scope * using_scope_type)
-
-type fields_expression = (
-    pat_fields * Token.t (* "(" *) * fields_type * Token.t (* ")" *)
-)
-
-type in_clause = (pat_in * in_type * pat_fields)
-
-type using_clause = (pat_using * pat_list * Token.t (* "=" *) * identifier)
-
-type variable_declarator_id = (identifier * dimensions option)
-
-type break_statement = (pat_brk * identifier option * Token.t (* ";" *))
-
-type continue_statement = (pat_cont * identifier option * Token.t (* ";" *))
-
-type name = [
-    `Id of identifier
-  | `Scoped_id of (name * Token.t (* "." *) * identifier)
-]
-
-type inferred_parameters = (
-    Token.t (* "(" *)
-  * identifier
-  * (Token.t (* "," *) * identifier) list (* zero or more *)
-  * Token.t (* ")" *)
-)
+type dml_security_mode = [ `User of user | `System of system ]
 
 type literal = [
     `Int of int_ (*tok*)
@@ -676,11 +613,60 @@ type literal = [
   | `Null_lit of null_literal
 ]
 
-type with_record_visibility_param = [
-    `Pat_maxd_EQ_int of (pat_maxd * Token.t (* "=" *) * int_ (*tok*))
-  | `Pat_suppos_EQ_bool of (pat_suppos * Token.t (* "=" *) * boolean)
-  | `Pat_suppos__EQ_bool of (pat_suppos_ * Token.t (* "=" *) * boolean)
+type in_clause = (tok_pat_in (*tok*) * in_type * tok_pat_fields (*tok*))
+
+type trigger_event = [
+    `Before_insert of before_insert
+  | `Before_update of before_update
+  | `Before_delete of before_delete
+  | `After_insert of after_insert
+  | `After_update of after_update
+  | `After_delete of after_delete
+  | `After_unde of after_undelete
 ]
+
+type version_expression = (
+    tok_pat_pack (*tok*)
+  * Token.t (* "." *)
+  * tok_pat_vers (*tok*)
+  * Token.t (* "." *)
+  * [ `Tok_pat_requ of tok_pat_requ (*tok*) | `Vers_num of version_number ]
+)
+
+type update_clause = (
+    update
+  * update_type
+  * (Token.t (* "," *) * update_type) list (* zero or more *)
+)
+
+type fields_expression = (
+    tok_pat_fields (*tok*) * Token.t (* "(" *) * fields_type
+  * Token.t (* ")" *)
+)
+
+type modifier = [
+    `Global of global
+  | `Public of public
+  | `Test of testmethod
+  | `Webs of webservice
+  | `Prot of protected
+  | `Over of override
+  | `Priv of private_
+  | `Virt of virtual_
+  | `Abst of abstract
+  | `Static of static
+  | `Final of final
+  | `Tran of transient
+  | `With_shar_a8c7825 of with_sharing
+  | `With_shar_a1b0b5a of without_sharing
+  | `Inhe_shar of inherited_sharing
+]
+
+type upsert_dml_type = upsert
+
+type soql_using_clause = (
+    tok_pat_using_pat_71a8f9f_pat_scope * using_scope_type
+)
 
 type soql_literal = [
     `Int of int_ (*tok*)
@@ -691,29 +677,79 @@ type soql_literal = [
   | `Bool of boolean
   | `Date_lit of date_literal
   | `Date_lit_with_param of (
-        tok_choice_pat_last_n_days * Token.t (* ":" *) * int_ (*tok*)
+        tok_choice_tok_pat_last_n_days * Token.t (* ":" *) * int_ (*tok*)
     )
   | `Curr_lit of currency_literal (*tok*)
   | `Null_lit of null_literal
 ]
 
-type field_identifier = [
-    `Id of identifier
-  | `Dotted_id of (
-        identifier
-      * (Token.t (* "." *) * identifier) list (* one or more *)
-    )
+type for_clause = (
+    tok_pat_for (*tok*)
+  * for_type
+  * (Token.t (* "," *) * for_type) list (* zero or more *)
+)
+
+type continue_statement = (
+    tok_pat_cont (*tok*)
+  * function_name option
+  * Token.t (* ";" *)
+)
+
+type name = [
+    `Id of function_name
+  | `Scoped_id of (name * Token.t (* "." *) * function_name)
 ]
 
-type anon_choice_id_73106c9 = [
-    `Id of identifier
-  | `Apex_meth_id of (identifier * Token.t (* "(" *) * Token.t (* ")" *))
+type using_clause = (
+    tok_pat_using (*tok*) * tok_pat_list (*tok*) * Token.t (* "=" *)
+  * function_name
+)
+
+type break_statement = (
+    tok_pat_brk (*tok*)
+  * function_name option
+  * Token.t (* ";" *)
+)
+
+type count_expression = (
+    function_name * Token.t (* "(" *) * Token.t (* ")" *)
+)
+
+type inferred_parameters = (
+    Token.t (* "(" *)
+  * function_name
+  * (Token.t (* "," *) * function_name) list (* zero or more *)
+  * Token.t (* ")" *)
+)
+
+type variable_declarator_id = (function_name * dimensions option)
+
+type anon_choice_func_name_73106c9 = [
+    `Id of function_name
+  | `Apex_meth_id of (function_name * Token.t (* "(" *) * Token.t (* ")" *))
 ]
 
 type with_data_cat_filter = (
-    identifier
+    function_name
   * with_data_cat_filter_type
-  * [ `Id of identifier | `LPAR_id_rep_COMMA_id_RPAR of inferred_parameters ]
+  * [
+        `Id of function_name
+      | `LPAR_id_rep_COMMA_id_RPAR of inferred_parameters
+    ]
+)
+
+type field_identifier = [
+    `Id of function_name
+  | `Dotted_id of (
+        function_name
+      * (Token.t (* "." *) * function_name) list (* one or more *)
+    )
+]
+
+type with_data_cat_expression = (
+    tok_pat_data_pat_71a8f9f_pat_cate
+  * with_data_cat_filter
+  * (tok_pat_and (*tok*) * with_data_cat_filter) list (* zero or more *)
 )
 
 type storage_identifier = [
@@ -727,23 +763,12 @@ type field_list = (
   * (Token.t (* "," *) * field_identifier) list (* zero or more *)
 )
 
-type with_data_cat_expression = (
-    pat_data
-  * pat_cate
-  * with_data_cat_filter
-  * (pat_and * with_data_cat_filter) list (* zero or more *)
-)
-
-type when_expression = (pat_when * identifier * pat_then * field_list)
-
-type else_expression = (pat_else * field_list)
-
 type soql_with_type = [
-    `Pat_secu_enfo of pat_secu_enfo
-  | `Pat_user_mode of pat_user_mode
-  | `Pat_system_mode of pat_system_mode
+    `Tok_pat_secu_enfo of tok_pat_secu_enfo (*tok*)
+  | `Tok_pat_user_mode of tok_pat_user_mode (*tok*)
+  | `Tok_pat_system_mode of tok_pat_system_mode (*tok*)
   | `With_record_visi_exp of (
-        pat_reco
+        tok_pat_reco (*tok*)
       * Token.t (* "(" *)
       * with_record_visibility_param
       * (Token.t (* "," *) * with_record_visibility_param)
@@ -752,34 +777,47 @@ type soql_with_type = [
     )
   | `With_data_cat_exp of with_data_cat_expression
   | `With_user_id_type of (
-        pat_userid * Token.t (* "=" *) * string_literal (*tok*)
+        tok_pat_userid (*tok*) * Token.t (* "=" *) * string_literal (*tok*)
     )
 ]
 
+type when_expression = (
+    tok_pat_when (*tok*) * function_name * tok_pat_then (*tok*) * field_list
+)
+
+type else_expression = (tok_pat_else (*tok*) * field_list)
+
+type soql_with_clause = (tok_pat_with (*tok*) * soql_with_type)
+
 type anon_choice_stor_id_355c95c = [
     `Stor_id of storage_identifier
-  | `Stor_alias of (storage_identifier * pat_as option * identifier)
+  | `Stor_alias of (
+        storage_identifier
+      * tok_pat_as (*tok*) option
+      * function_name
+    )
 ]
 
 type type_of_clause = (
-    pat_typeof
-  * identifier
+    tok_pat_typeof (*tok*)
+  * field_identifier
   * when_expression list (* zero or more *)
   * else_expression option
-  * pat_end
+  * tok_pat_end (*tok*)
 )
 
-type soql_with_clause = (pat_with * soql_with_type)
-
 type from_clause = (
-    pat_from
+    tok_pat_from (*tok*)
   * anon_choice_stor_id_355c95c
   * (Token.t (* "," *) * anon_choice_stor_id_355c95c) list (* zero or more *)
 )
 
 type accessor_declaration = (
     modifiers option
-  * [ `Pat_get of pat_get | `Pat_set of pat_set ]
+  * [
+        `Tok_pat_get of tok_pat_get (*tok*)
+      | `Tok_pat_set of tok_pat_set (*tok*)
+    ]
   * anon_choice_trig_body_f78fea4
 )
 
@@ -789,7 +827,11 @@ and accessor_list = (
   * Token.t (* "}" *)
 )
 
-and alias_expression = (value_expression * pat_as option * identifier)
+and alias_expression = (
+    value_expression
+  * tok_pat_as (*tok*) option
+  * function_name
+)
 
 and annotation = (Token.t (* "@" *) * name * annotation_argument_list option)
 
@@ -797,27 +839,15 @@ and annotation_argument_list = (
     Token.t (* "(" *)
   * [
         `Elem_value of element_value
-      | `Anno_key_value_rep_opt_COMMA_anno_key_value of (
-            annotation_key_value
-          * (Token.t (* "," *) option * annotation_key_value)
-              list (* zero or more *)
-        )
+      | `Rep_anno_key_value of annotation_key_value list (* zero or more *)
     ]
   * Token.t (* ")" *)
 )
 
 and annotation_key_value = [
     `Semg_ellips of Token.t (* "..." *)
-  | `Id_EQ_elem_value of (identifier * Token.t (* "=" *) * element_value)
+  | `Id_EQ_elem_value of (function_name * Token.t (* "=" *) * element_value)
 ]
-
-and anon_LPAR_choice_soql_lit_rep_COMMA_choice_soql_lit_RPAR_bea6d78 = (
-    Token.t (* "(" *)
-  * anon_choice_soql_lit_3019e24
-  * (Token.t (* "," *) * anon_choice_soql_lit_3019e24)
-      list (* zero or more *)
-  * Token.t (* ")" *)
-)
 
 and anon_choice_field_id_cb081aa = [
     `Field_id of field_identifier
@@ -871,7 +901,7 @@ and array_access = (
 )
 
 and array_creation_expression = (
-    pat_new
+    tok_pat_new (*tok*)
   * simple_type
   * [
         `Rep1_dimens_expr_opt_dimens of (
@@ -896,8 +926,12 @@ and array_initializer = (
 and binary_expression = [
     `Exp_GT_exp of (expression * Token.t (* ">" *) * expression)
   | `Exp_LT_exp of (expression * Token.t (* "<" *) * expression)
-  | `Exp_GTEQ_exp of (expression * Token.t (* ">=" *) * expression)
-  | `Exp_LTEQ_exp of (expression * Token.t (* "<=" *) * expression)
+  | `Exp_tok_gt_pat_2774972_eq_exp of (
+        expression * tok_gt_pat_2774972_eq * expression
+    )
+  | `Exp_tok_lt_pat_2774972_eq_exp of (
+        expression * tok_lt_pat_2774972_eq * expression
+    )
   | `Exp_EQEQ_exp of (expression * Token.t (* "==" *) * expression)
   | `Exp_EQEQEQ_exp of (expression * Token.t (* "===" *) * expression)
   | `Exp_BANGEQ_exp of (expression * Token.t (* "!=" *) * expression)
@@ -905,6 +939,7 @@ and binary_expression = [
   | `Exp_BANGEQEQ_exp of (expression * Token.t (* "!==" *) * expression)
   | `Exp_AMPAMP_exp of (expression * Token.t (* "&&" *) * expression)
   | `Exp_BARBAR_exp of (expression * Token.t (* "||" *) * expression)
+  | `Exp_QMARKQMARK_exp of (expression * Token.t (* "??" *) * expression)
   | `Exp_PLUS_exp of (expression * Token.t (* "+" *) * expression)
   | `Exp_DASH_exp of (expression * Token.t (* "-" *) * expression)
   | `Exp_STAR_exp of (expression * Token.t (* "*" *) * expression)
@@ -913,9 +948,15 @@ and binary_expression = [
   | `Exp_BAR_exp of (expression * Token.t (* "|" *) * expression)
   | `Exp_HAT_exp of (expression * Token.t (* "^" *) * expression)
   | `Exp_PERC_exp of (expression * Token.t (* "%" *) * expression)
-  | `Exp_LTLT_exp of (expression * Token.t (* "<<" *) * expression)
-  | `Exp_GTGT_exp of (expression * Token.t (* ">>" *) * expression)
-  | `Exp_GTGTGT_exp of (expression * Token.t (* ">>>" *) * expression)
+  | `Exp_tok_lt_pat_2774972_lt_exp of (
+        expression * tok_lt_pat_2774972_lt * expression
+    )
+  | `Exp_tok_gt_pat_2774972_gt_exp of (
+        expression * tok_gt_pat_2774972_gt * expression
+    )
+  | `Exp_tok_gt_pat_2774972_gt_pat_2774972_gt_exp of (
+        expression * tok_gt_pat_2774972_gt_pat_2774972_gt * expression
+    )
 ]
 
 and block = (
@@ -927,31 +968,22 @@ and block = (
 and boolean_expression = [
     `And_exp of (
         condition_expression
-      * (pat_and * condition_expression) list (* one or more *)
+      * (tok_pat_and (*tok*) * condition_expression) list (* one or more *)
     )
   | `Or_exp of (
         condition_expression
-      * (pat_or * condition_expression) list (* one or more *)
+      * (tok_pat_or (*tok*) * condition_expression) list (* one or more *)
     )
-  | `Not_exp of (pat_not * condition_expression)
+  | `Not_exp of (tok_pat_not (*tok*) * condition_expression)
   | `Cond_exp of condition_expression
 ]
 
 and bound_apex_expression = (Token.t (* ":" *) * expression)
 
 and catch_clause = (
-    pat_catch * Token.t (* "(" *) * catch_formal_parameter
+    tok_pat_catch (*tok*) * Token.t (* "(" *) * formal_parameter
   * Token.t (* ")" *) * trigger_body
 )
-
-and catch_formal_parameter = [
-    `Semg_ellips of Token.t (* "..." *)
-  | `Opt_modifs_unan_type_var_decl_id of (
-        modifiers option
-      * unannotated_type
-      * variable_declarator_id
-    )
-]
 
 and class_body = (
     Token.t (* "{" *)
@@ -978,14 +1010,24 @@ and class_declaration = (class_header * class_body)
 
 and class_header = (
     modifiers option
-  * pat_class
-  * identifier
+  * tok_pat_class (*tok*)
+  * function_name
   * type_parameters option
   * superclass option
   * interfaces option
 )
 
-and class_literal = (unannotated_type * Token.t (* "." *) * pat_class)
+and class_literal = (
+    unannotated_type * Token.t (* "." *) * tok_pat_class (*tok*)
+)
+
+and comparable_list = (
+    Token.t (* "(" *)
+  * anon_choice_soql_lit_3019e24
+  * (Token.t (* "," *) * anon_choice_soql_lit_3019e24)
+      list (* zero or more *)
+  * Token.t (* ")" *)
+)
 
 and comparison = [
     `Value_comp of (value_comparison_operator * anon_choice_soql_lit_3019e24)
@@ -993,8 +1035,7 @@ and comparison = [
         set_comparison_operator
       * [
             `Subq of subquery
-          | `LPAR_choice_soql_lit_rep_COMMA_choice_soql_lit_RPAR of
-              anon_LPAR_choice_soql_lit_rep_COMMA_choice_soql_lit_RPAR_bea6d78
+          | `Comp_list of comparable_list
           | `Bound_apex_exp of bound_apex_expression
         ]
     )
@@ -1034,17 +1075,17 @@ and constructor_declaration = (
 
 and constructor_declarator = (
     type_parameters option
-  * identifier
+  * function_name
   * formal_parameters
 )
 
 and declaration = [
     `Class_decl of class_declaration
   | `Trig_decl of (
-        pat_trig
-      * identifier
-      * pat_on
-      * identifier
+        tok_pat_trig (*tok*)
+      * function_name
+      * tok_pat_on (*tok*)
+      * function_name
       * Token.t (* "(" *)
       * trigger_event
       * (Token.t (* "," *) * trigger_event) list (* zero or more *)
@@ -1053,25 +1094,35 @@ and declaration = [
     )
   | `Inte_decl of interface_declaration
   | `Enum_decl of enum_declaration
+  | `Meth_decl of method_declaration
 ]
 
 and dimensions_expr = (Token.t (* "[" *) * expression * Token.t (* "]" *))
 
 and dml_expression = [
-    `Dml_type_exp of (dml_type * expression)
-  | `Pat_upsert_exp_opt_unan_type of (
-        pat_upsert
+    `Dml_type_opt_tok_pat_as_dml_secu_mode_exp of (
+        dml_type
+      * (tok_pat_as (*tok*) * dml_security_mode) option
+      * expression
+    )
+  | `Upsert_dml_type_opt_tok_pat_as_dml_secu_mode_exp_opt_unan_type of (
+        upsert_dml_type
+      * (tok_pat_as (*tok*) * dml_security_mode) option
       * expression
       * unannotated_type option
     )
-  | `Pat_merge_exp_SPACE_exp of (
-        pat_merge * expression * Token.t (* " " *) * expression
+  | `Merge_dml_type_opt_tok_pat_as_dml_secu_mode_exp_SPACE_exp of (
+        merge_dml_type
+      * (tok_pat_as (*tok*) * dml_security_mode) option
+      * expression
+      * Token.t (* " " *)
+      * expression
     )
 ]
 
 and do_statement = (
-    pat_do * statement * pat_while * parenthesized_expression
-  * Token.t (* ";" *)
+    tok_pat_do (*tok*) * trigger_body * tok_pat_while (*tok*)
+  * parenthesized_expression * Token.t (* ";" *)
 )
 
 and element_value = [
@@ -1090,7 +1141,7 @@ and element_value = [
 ]
 
 and enhanced_for_statement = (
-    pat_for
+    tok_pat_for (*tok*)
   * Token.t (* "(" *)
   * modifiers option
   * unannotated_type
@@ -1113,13 +1164,13 @@ and enum_body = (
 
 and enum_constant = [
     `Semg_ellips of Token.t (* "..." *)
-  | `Opt_modifs_id of (modifiers option * identifier)
+  | `Opt_modifs_id of (modifiers option * function_name)
 ]
 
 and enum_declaration = (
     modifiers option
-  * pat_enum
-  * identifier
+  * tok_pat_enum (*tok*)
+  * function_name
   * interfaces option
   * enum_body
 )
@@ -1144,7 +1195,7 @@ and explicit_constructor_invocation = (
 and expression = [
     `Assign_exp of (
         [
-            `Id of identifier
+            `Id of function_name
           | `Field_access of field_access
           | `Array_access of array_access
         ]
@@ -1159,34 +1210,45 @@ and expression = [
           | `HATEQ of Token.t (* "^=" *)
           | `PERCEQ of Token.t (* "%=" *)
           | `LTLTEQ of Token.t (* "<<=" *)
-          | `GTGTEQ of Token.t (* ">>=" *)
-          | `GTGTGTEQ of Token.t (* ">>>=" *)
+          | `Tok_lt_pat_2774972_lt_pat_2774972_eq of
+              tok_lt_pat_2774972_lt_pat_2774972_eq
+          | `Tok_gt_pat_2774972_gt_pat_2774972_eq of
+              tok_gt_pat_2774972_gt_pat_2774972_eq
+          | `Tok_gt_pat_2774972_gt_pat_2774972_gt_pat_2774972_eq of
+              tok_gt_pat_2774972_gt_pat_2774972_gt_pat_2774972_eq
         ]
       * expression
     )
   | `Bin_exp of binary_expression
-  | `Inst_exp of (expression * pat_inst * type_)
+  | `Inst_exp of (expression * tok_pat_inst (*tok*) * type_)
   | `Tern_exp of (
         expression * Token.t (* "?" *) * expression * Token.t (* ":" *)
       * expression
     )
   | `Update_exp of update_expression
   | `Prim_exp of primary_expression
-  | `Un_exp of unary_expression
+  | `Un_exp of (
+        [
+            `PLUS of Token.t (* "+" *)
+          | `DASH of Token.t (* "-" *)
+          | `BANG of Token.t (* "!" *)
+          | `TILDE of Token.t (* "~" *)
+        ]
+      * expression
+    )
   | `Cast_exp of (Token.t (* "(" *) * type_ * Token.t (* ")" *) * expression)
   | `Dml_exp of dml_expression
-  | `Switch_exp of switch_expression
 ]
 
 and expression_statement = (expression * Token.t (* ";" *))
 
-and extends_interfaces = (pat_extends * type_list)
+and extends_interfaces = (tok_pat_extends (*tok*) * type_list)
 
 and field_access = (
     anon_choice_prim_exp_bbf4eda
   * (property_navigation * super) option
   * property_navigation
-  * [ `Id of identifier | `This of this ]
+  * [ `Id of function_name | `This of this ]
 )
 
 and field_declaration = (
@@ -1196,10 +1258,10 @@ and field_declaration = (
   * [ `Acce_list of accessor_list | `SEMI of Token.t (* ";" *) ]
 )
 
-and finally_clause = (pat_fina * trigger_body)
+and finally_clause = (tok_pat_fina (*tok*) * trigger_body)
 
 and find_clause = (
-    pat_find
+    tok_pat_find (*tok*)
   * [
         `Bound_apex_exp of bound_apex_expression
       | `Term_sepa_start_term_term_sepa_end of (
@@ -1209,7 +1271,7 @@ and find_clause = (
 )
 
 and for_statement = (
-    pat_for
+    tok_pat_for (*tok*)
   * Token.t (* "(" *)
   * [
         `Semg_ellips of Token.t (* "..." *)
@@ -1251,8 +1313,8 @@ and formal_parameters = (
 )
 
 and function_expression = [
-    `Pat_dist_LPAR_choice_field_id_COMMA_geo_loca_type_COMMA_str_lit_RPAR of (
-        pat_dist
+    `Tok_pat_dist_LPAR_choice_field_id_COMMA_geo_loca_type_COMMA_str_lit_RPAR of (
+        tok_pat_dist (*tok*)
       * Token.t (* "(" *)
       * [
             `Field_id of field_identifier
@@ -1264,89 +1326,48 @@ and function_expression = [
       * string_literal (*tok*)
       * Token.t (* ")" *)
     )
-  | `Func_name_LPAR_value_exp_RPAR of (
-        function_name * Token.t (* "(" *) * value_expression
+  | `Func_name_LPAR_value_exp_rep_COMMA_value_exp_RPAR of (
+        function_name
+      * Token.t (* "(" *)
+      * value_expression
+      * (Token.t (* "," *) * value_expression) list (* zero or more *)
       * Token.t (* ")" *)
     )
 ]
 
 and generic_type = (
-    [ `Id of identifier | `Scoped_type_id of scoped_type_identifier ]
+    [ `Id of function_name | `Scoped_type_id of scoped_type_identifier ]
   * type_arguments
 )
 
 and geo_location_type = [
     `Field_id of field_identifier
   | `Bound_apex_exp of bound_apex_expression
-  | `Pat_geol_LPAR_deci_COMMA_deci_RPAR of (
-        pat_geol * Token.t (* "(" *) * decimal (*tok*) * Token.t (* "," *)
-      * decimal (*tok*) * Token.t (* ")" *)
+  | `Tok_pat_geol_LPAR_deci_COMMA_deci_RPAR of (
+        tok_pat_geol (*tok*) * Token.t (* "(" *) * decimal (*tok*)
+      * Token.t (* "," *) * decimal (*tok*) * Token.t (* ")" *)
     )
 ]
 
 and group_by_clause = (
-    pat_group
-  * pat_by
+    tok_pat_group_pat_71a8f9f_pat_by
   * group_by_expression
   * having_clause option
 )
 
-and group_by_expression = [
-    `Choice_field_id_rep_COMMA_choice_field_id of (
-        anon_choice_field_id_cb081aa
-      * (Token.t (* "," *) * anon_choice_field_id_cb081aa)
-          list (* zero or more *)
-    )
-  | `Choice_pat_rollup_LPAR_field_id_rep_COMMA_field_id_RPAR of (
-        [ `Pat_rollup of pat_rollup | `Pat_cube of pat_cube ]
-      * Token.t (* "(" *)
-      * field_identifier
-      * (Token.t (* "," *) * field_identifier) list (* zero or more *)
-      * Token.t (* ")" *)
-    )
-]
+and group_by_expression = (
+    anon_choice_field_id_cb081aa
+  * (Token.t (* "," *) * anon_choice_field_id_cb081aa)
+      list (* zero or more *)
+)
 
-and having_boolean_expression = [
-    `Having_and_exp of (
-        having_condition_expression
-      * (pat_and * having_condition_expression) list (* one or more *)
-    )
-  | `Having_or_exp of (
-        having_condition_expression
-      * (pat_or * having_condition_expression) list (* one or more *)
-    )
-  | `Having_not_exp of (pat_not * having_condition_expression)
-  | `Having_cond_exp of having_condition_expression
-]
-
-and having_clause = (pat_having * having_boolean_expression)
-
-and having_comparison = [
-    `Having_value_comp of (
-        value_comparison_operator * anon_choice_soql_lit_3019e24
-    )
-  | `Having_set_comp of (
-        set_comparison_operator
-      * [
-            `LPAR_choice_soql_lit_rep_COMMA_choice_soql_lit_RPAR of
-              anon_LPAR_choice_soql_lit_rep_COMMA_choice_soql_lit_RPAR_bea6d78
-          | `Bound_apex_exp of bound_apex_expression
-        ]
-    )
-]
-
-and having_condition_expression = [
-    `LPAR_having_bool_exp_RPAR of (
-        Token.t (* "(" *) * having_boolean_expression * Token.t (* ")" *)
-    )
-  | `Having_comp_exp of (function_expression * having_comparison)
-]
+and having_clause = (tok_pat_having (*tok*) * boolean_expression)
 
 and if_statement = (
-    pat_if
+    tok_pat_if (*tok*)
   * parenthesized_expression
   * statement
-  * (pat_else * statement) option
+  * (tok_pat_else (*tok*) * statement) option
 )
 
 and interface_body = (
@@ -1366,18 +1387,18 @@ and interface_body = (
 
 and interface_declaration = (
     modifiers option
-  * pat_inte
-  * identifier
+  * tok_pat_inte (*tok*)
+  * function_name
   * type_parameters option
   * extends_interfaces option
   * interface_body
 )
 
-and interfaces = (pat_imples * type_list)
+and interfaces = (tok_pat_imples (*tok*) * type_list)
 
-and labeled_statement = (identifier * Token.t (* ":" *) * statement)
+and java_field_access = (tok_tok_pat_java_pat_2774972_colon * field_access)
 
-and limit_clause = (pat_limit * anon_choice_int_1466488)
+and limit_clause = (tok_pat_limit (*tok*) * anon_choice_int_1466488)
 
 and local_variable_declaration = (
     modifiers option
@@ -1386,19 +1407,21 @@ and local_variable_declaration = (
   * Token.t (* ";" *)
 )
 
-and map_creation_expression = (pat_new * simple_type * map_initializer)
+and map_creation_expression = (
+    tok_pat_new (*tok*) * simple_type * map_initializer
+)
 
 and map_initializer = (
     Token.t (* "{" *)
   * (
-        map_initializer_
-      * (Token.t (* "," *) * map_initializer_) list (* zero or more *)
+        map_key_initializer
+      * (Token.t (* "," *) * map_key_initializer) list (* zero or more *)
     )
       option
   * Token.t (* "}" *)
 )
 
-and map_initializer_ = (expression * Token.t (* "=>" *) * expression)
+and map_key_initializer = (expression * Token.t (* "=>" *) * expression)
 
 and method_declaration = (
     modifiers option
@@ -1406,7 +1429,11 @@ and method_declaration = (
   * anon_choice_trig_body_f78fea4
 )
 
-and method_declarator = (identifier * formal_parameters * dimensions option)
+and method_declarator = (
+    function_name
+  * formal_parameters
+  * dimensions option
+)
 
 and method_header = (
     (type_parameters * annotation list (* zero or more *)) option
@@ -1416,13 +1443,13 @@ and method_header = (
 
 and method_invocation = (
     [
-        `Id of identifier
+        `Id of function_name
       | `Choice_prim_exp_prop_navi_opt_super_prop_navi_opt_type_args_id of (
             anon_choice_prim_exp_bbf4eda
           * property_navigation
           * (super * property_navigation) option
           * type_arguments option
-          * identifier
+          * function_name
         )
     ]
   * argument_list
@@ -1431,13 +1458,18 @@ and method_invocation = (
 and modifiers =
   [ `Anno of annotation | `Modi of modifier ] list (* one or more *)
 
-and object_creation_expression = unqualified_object_creation_expression
+and object_creation_expression = (
+    tok_pat_new (*tok*)
+  * type_arguments option
+  * simple_type
+  * argument_list
+  * class_body option
+)
 
-and offset_clause = (pat_offset * anon_choice_int_1466488)
+and offset_clause = (tok_pat_offset (*tok*) * anon_choice_int_1466488)
 
 and order_by_clause = (
-    pat_order
-  * pat_by
+    tok_pat_order_pat_71a8f9f_pat_by
   * order_expression
   * (Token.t (* "," *) * order_expression) list (* zero or more *)
 )
@@ -1445,7 +1477,7 @@ and order_by_clause = (
 and order_expression = (
     value_expression
   * order_direction option
-  * order_null_direciton option
+  * order_null_direction option
 )
 
 and parenthesized_expression = (
@@ -1461,15 +1493,17 @@ and primary_expression = [
         `Lit of literal
       | `Class_lit of class_literal
       | `This of this
-      | `Id of identifier
+      | `Id of function_name
       | `Paren_exp of parenthesized_expression
       | `Obj_crea_exp of object_creation_expression
       | `Field_access of field_access
+      | `Java_field_access of java_field_access
       | `Array_access of array_access
       | `Meth_invo of method_invocation
       | `Array_crea_exp of array_creation_expression
       | `Map_crea_exp of map_creation_expression
       | `Query_exp of query_expression
+      | `Vers_exp of version_expression
     ]
   | `Semg_deep_exp of (
         Token.t (* "<..." *) * expression * Token.t (* "...>" *)
@@ -1478,37 +1512,44 @@ and primary_expression = [
 
 and query_expression = (
     Token.t (* "[" *)
-  * [ `Soql_query of soql_query | `Sosl_query of sosl_query ]
+  * [
+        `Soql_query_body of soql_query_expression
+      | `Sosl_query_body of query_expression_
+    ]
   * Token.t (* "]" *)
 )
 
 and query_expression_ = sosl_query_body
 
-and return_statement = (pat_ret * expression option * Token.t (* ";" *))
+and return_statement = (
+    tok_pat_ret (*tok*)
+  * expression option
+  * Token.t (* ";" *)
+)
 
 and returning_clause = (
-    pat_retu
+    tok_pat_retu (*tok*)
   * sobject_return
   * (Token.t (* "," *) * sobject_return) list (* zero or more *)
 )
 
 and run_as_statement = (
-    pat_e8c36c5 * parenthesized_expression * trigger_body
+    tok_pat_e8c36c5 (*tok*) * parenthesized_expression * trigger_body
 )
 
 and scoped_type_identifier = (
     [
-        `Id of identifier
+        `Id of function_name
       | `Scoped_type_id of scoped_type_identifier
       | `Gene_type of generic_type
     ]
   * Token.t (* "." *)
   * annotation list (* zero or more *)
-  * identifier
+  * function_name
 )
 
 and select_clause = (
-    pat_select
+    tok_pat_select (*tok*)
   * [
         `Count_exp of count_expression
       | `Sele_exp_rep_COMMA_sele_exp of selected_fields
@@ -1535,13 +1576,16 @@ and selected_fields = (
 and simple_type = [
     `Void_type of void_type
   | `Bool_type of Token.t (* "boolean" *)
-  | `Id of identifier
+  | `Id of function_name
   | `Scoped_type_id of scoped_type_identifier
+  | `Java_type of (
+        tok_tok_pat_java_pat_2774972_colon * scoped_type_identifier
+    )
   | `Gene_type of generic_type
 ]
 
 and sobject_return = (
-    identifier
+    function_name
   * (
         Token.t (* "(" *)
       * selected_fields
@@ -1554,8 +1598,6 @@ and sobject_return = (
     )
       option
 )
-
-and soql_query = soql_query_expression
 
 and soql_query_body = (
     select_clause
@@ -1574,8 +1616,6 @@ and soql_query_body = (
 
 and soql_query_expression = soql_query_body
 
-and sosl_query = query_expression_
-
 and sosl_query_body = (
     find_clause
   * in_clause option
@@ -1586,12 +1626,12 @@ and sosl_query_body = (
   * update_clause option
 )
 
-and sosl_with_clause = (pat_with * sosl_with_type)
+and sosl_with_clause = (tok_pat_with (*tok*) * sosl_with_type)
 
 and sosl_with_type = [
     `With_data_cat_exp of with_data_cat_expression
   | `With_divi_exp of (
-        pat_divi
+        tok_pat_divi (*tok*)
       * Token.t (* "=" *)
       * [
             `Bound_apex_exp of bound_apex_expression
@@ -1599,25 +1639,30 @@ and sosl_with_type = [
         ]
     )
   | `With_high of with_highlight
-  | `With_meta_exp of (pat_meta * Token.t (* "=" *) * string_literal (*tok*))
-  | `With_netw_exp of (pat_netw * comparison)
-  | `With_pric_exp of (pat_pric * Token.t (* "=" *) * string_literal (*tok*))
+  | `With_meta_exp of (
+        tok_pat_meta (*tok*) * Token.t (* "=" *) * string_literal (*tok*)
+    )
+  | `With_netw_exp of (tok_pat_netw (*tok*) * comparison)
+  | `With_pric_exp of (
+        tok_pat_pric (*tok*) * Token.t (* "=" *) * string_literal (*tok*)
+    )
   | `With_snip_exp of (
-        pat_snip
+        tok_pat_snip (*tok*)
       * (
-            Token.t (* "(" *) * pat_target_len * Token.t (* "=" *)
-          * int_ (*tok*) * Token.t (* ")" *)
+            Token.t (* "(" *) * tok_pat_target_len (*tok*)
+          * Token.t (* "=" *) * int_ (*tok*) * Token.t (* ")" *)
         )
           option
     )
-  | `With_spell_corr_exp of (pat_spell_corr * Token.t (* "=" *) * boolean)
+  | `With_spell_corr_exp of (
+        tok_pat_spell_corr (*tok*) * Token.t (* "=" *) * boolean
+    )
 ]
 
 and statement = [
     `Choice_decl of [
         `Decl of declaration
       | `Exp_stmt of expression_statement
-      | `Labe_stmt of labeled_statement
       | `If_stmt of if_statement
       | `While_stmt of while_statement
       | `For_stmt of for_statement
@@ -1637,13 +1682,13 @@ and statement = [
   | `Semg_ellips of Token.t (* "..." *)
 ]
 
-and static_initializer = (pat_static * trigger_body)
+and static_initializer = (static * trigger_body)
 
 and subquery = (
     Token.t (* "(" *) * soql_query_expression * Token.t (* ")" *)
 )
 
-and superclass = (pat_extends * type_)
+and superclass = (tok_pat_extends (*tok*) * type_)
 
 and switch_block = (
     Token.t (* "{" *)
@@ -1651,19 +1696,16 @@ and switch_block = (
   * Token.t (* "}" *)
 )
 
-and switch_expression = (pat_switch * pat_on * expression * switch_block)
+and switch_expression = (
+    tok_pat_switch (*tok*) * tok_pat_on (*tok*) * expression * switch_block
+)
 
 and switch_label = (
-    pat_when
+    tok_pat_when (*tok*)
   * [
-        `Opt_unan_type_id_rep_COMMA_opt_unan_type_id of (
-            unannotated_type option
-          * identifier
-          * (Token.t (* "," *) * unannotated_type option * identifier)
-              list (* zero or more *)
-        )
+        `When_sobj_type of when_sobject_type
       | `Exp_rep_COMMA_exp of anon_exp_rep_COMMA_exp_0bb260c
-      | `Pat_else of pat_else
+      | `Tok_pat_else of tok_pat_else (*tok*)
     ]
 )
 
@@ -1672,12 +1714,14 @@ and switch_rule = [
   | `Switch_label_blk of (switch_label * trigger_body)
 ]
 
-and throw_statement = (pat_throw * expression * Token.t (* ";" *))
+and throw_statement = (
+    tok_pat_throw (*tok*) * expression * Token.t (* ";" *)
+)
 
 and trigger_body = block
 
 and try_statement = (
-    pat_try
+    tok_pat_try (*tok*)
   * trigger_body
   * [
         `Rep1_catch_clause of partial_catch list (* one or more *)
@@ -1700,7 +1744,7 @@ and type_arguments = (
 )
 
 and type_bound = (
-    pat_extends
+    tok_pat_extends (*tok*)
   * type_
   * (Token.t (* "&" *) * type_) list (* zero or more *)
 )
@@ -1711,7 +1755,7 @@ and type_parameter = [
     `Semg_ellips of Token.t (* "..." *)
   | `Rep_anno_id_opt_type_bound of (
         annotation list (* zero or more *)
-      * identifier
+      * function_name
       * type_bound option
     )
 ]
@@ -1728,26 +1772,9 @@ and unannotated_type = [
   | `Array_type of (unannotated_type * dimensions)
 ]
 
-and unary_expression = [
-    `PLUS_exp of (Token.t (* "+" *) * expression)
-  | `DASH_exp of (Token.t (* "-" *) * expression)
-  | `BANG_exp of (Token.t (* "!" *) * expression)
-  | `TILDE_exp of (Token.t (* "~" *) * expression)
-]
-
-and unqualified_object_creation_expression = (
-    pat_new
-  * type_arguments option
-  * simple_type
-  * argument_list
-  * class_body option
-)
-
 and update_expression = [
-    `Exp_PLUSPLUS of (expression * Token.t (* "++" *))
-  | `Exp_DASHDASH of (expression * Token.t (* "--" *))
-  | `PLUSPLUS_exp of (Token.t (* "++" *) * expression)
-  | `DASHDASH_exp of (Token.t (* "--" *) * expression)
+    `Exp_update_op of (expression * update_operator)
+  | `Update_op_exp of (update_operator * expression)
 ]
 
 and value_expression = [
@@ -1770,91 +1797,82 @@ and variable_initializer = [
   | `Array_init of array_initializer
 ]
 
-and where_clause = (pat_where * boolean_expression)
+and when_sobject_type = (unannotated_type * function_name)
 
-and while_statement = (pat_while * parenthesized_expression * statement)
+and where_clause = (tok_pat_where (*tok*) * boolean_expression)
+
+and while_statement = (
+    tok_pat_while (*tok*) * parenthesized_expression * statement
+)
 
 type parser_output = [
     `Rep_stmt of statement list (* zero or more *)
   | `Cons_decl of constructor_declaration
   | `Exp of expression
   | `Anno of annotation
-  | `Meth_decl of method_declaration
-  | `Local_var_decl of local_variable_declaration
   | `Class_header of class_header
   | `Full_meth_header of (modifiers option * method_header)
-  | `Part_if of (pat_if * parenthesized_expression)
-  | `Part_try of (pat_try * trigger_body)
+  | `Part_if of (tok_pat_if (*tok*) * parenthesized_expression)
+  | `Part_try of (tok_pat_try (*tok*) * trigger_body)
   | `Part_catch of partial_catch
   | `Part_fina of partial_finally
 ]
 
-type term_separator_end (* inlined *) = Token.t (* "'" *)
+type boolean_type (* inlined *) = Token.t (* "boolean" *)
 
-type term_separator_start (* inlined *) = Token.t (* "'" *)
+type term_separator_end (* inlined *) = Token.t (* "'" *)
 
 type semgrep_ellipsis (* inlined *) = Token.t (* "..." *)
 
-type boolean_type (* inlined *) = Token.t (* "boolean" *)
+type term_separator_start (* inlined *) = Token.t (* "'" *)
 
-type with_metadata_expression (* inlined *) = (
-    pat_meta * Token.t (* "=" *) * string_literal (*tok*)
+type safe_navigation_operator (* inlined *) = Token.t (* "?." *)
+
+type dummy_alias0 (* inlined *) = block_comment (*tok*)
+
+type with_user_id_type (* inlined *) = (
+    tok_pat_userid (*tok*) * Token.t (* "=" *) * string_literal (*tok*)
 )
 
-type comment (* inlined *) = [
-    `Line_comm_expl of line_comment_explicit (*tok*)
-  | `Blk_comm_expl of block_comment_explicit (*tok*)
-]
+type with_metadata_expression (* inlined *) = (
+    tok_pat_meta (*tok*) * Token.t (* "=" *) * string_literal (*tok*)
+)
+
+type with_snippet_expression (* inlined *) = (
+    tok_pat_snip (*tok*)
+  * (
+        Token.t (* "(" *) * tok_pat_target_len (*tok*) * Token.t (* "=" *)
+      * int_ (*tok*) * Token.t (* ")" *)
+    )
+      option
+)
+
+type with_pricebook_expression (* inlined *) = (
+    tok_pat_pric (*tok*) * Token.t (* "=" *) * string_literal (*tok*)
+)
 
 type semgrep_any_ellipsis (* inlined *) = [
     `Semg_ellips of Token.t (* "..." *)
   | `Semg_meta_ellips of semgrep_metavar_ellipsis (*tok*)
 ]
 
-type dummy_alias0 (* inlined *) = block_comment (*tok*)
-
-type with_pricebook_expression (* inlined *) = (
-    pat_pric * Token.t (* "=" *) * string_literal (*tok*)
-)
-
-type with_user_id_type (* inlined *) = (
-    pat_userid * Token.t (* "=" *) * string_literal (*tok*)
-)
-
-type date_literal_with_param (* inlined *) = (
-    tok_choice_pat_last_n_days * Token.t (* ":" *) * int_ (*tok*)
-)
-
-type with_snippet_expression (* inlined *) = (
-    pat_snip
-  * (
-        Token.t (* "(" *) * pat_target_len * Token.t (* "=" *) * int_ (*tok*)
-      * Token.t (* ")" *)
-    )
-      option
-)
-
 type dummy_alias1 (* inlined *) = line_comment (*tok*)
 
-type dotted_identifier (* inlined *) = (
-    identifier
-  * (Token.t (* "." *) * identifier) list (* one or more *)
-)
+type comment (* inlined *) = [
+    `Line_comm_expl of line_comment_explicit (*tok*)
+  | `Blk_comm_expl of block_comment_explicit (*tok*)
+]
 
-type apex_method_identifier (* inlined *) = (
-    identifier * Token.t (* "(" *) * Token.t (* ")" *)
-)
-
-type scoped_identifier (* inlined *) = (
-    name * Token.t (* "." *) * identifier
+type date_literal_with_param (* inlined *) = (
+    tok_choice_tok_pat_last_n_days * Token.t (* ":" *) * int_ (*tok*)
 )
 
 type with_spell_correction_expression (* inlined *) = (
-    pat_spell_corr * Token.t (* "=" *) * boolean
+    tok_pat_spell_corr (*tok*) * Token.t (* "=" *) * boolean
 )
 
 type with_record_visibility_expression (* inlined *) = (
-    pat_reco
+    tok_pat_reco (*tok*)
   * Token.t (* "(" *)
   * with_record_visibility_param
   * (Token.t (* "," *) * with_record_visibility_param)
@@ -1862,21 +1880,38 @@ type with_record_visibility_expression (* inlined *) = (
   * Token.t (* ")" *)
 )
 
+type scoped_identifier (* inlined *) = (
+    name * Token.t (* "." *) * function_name
+)
+
+type apex_method_identifier (* inlined *) = (
+    function_name * Token.t (* "(" *) * Token.t (* ")" *)
+)
+
+type dotted_identifier (* inlined *) = (
+    function_name
+  * (Token.t (* "." *) * function_name) list (* one or more *)
+)
+
 type apex_identifier (* inlined *) = (
-    anon_choice_id_73106c9
-  * (Token.t (* "?" *) option * Token.t (* "." *) * anon_choice_id_73106c9)
+    anon_choice_func_name_73106c9
+  * (
+        Token.t (* "?" *) option
+      * Token.t (* "." *)
+      * anon_choice_func_name_73106c9
+    )
       list (* zero or more *)
 )
 
 type storage_alias (* inlined *) = (
     storage_identifier
-  * pat_as option
-  * identifier
+  * tok_pat_as (*tok*) option
+  * function_name
 )
 
 type and_expression (* inlined *) = (
     condition_expression
-  * (pat_and * condition_expression) list (* one or more *)
+  * (tok_pat_and (*tok*) * condition_expression) list (* one or more *)
 )
 
 type annotated_type (* inlined *) = (
@@ -1888,7 +1923,7 @@ type array_type (* inlined *) = (unannotated_type * dimensions)
 
 type assignment_expression (* inlined *) = (
     [
-        `Id of identifier
+        `Id of function_name
       | `Field_access of field_access
       | `Array_access of array_access
     ]
@@ -1903,8 +1938,12 @@ type assignment_expression (* inlined *) = (
       | `HATEQ of Token.t (* "^=" *)
       | `PERCEQ of Token.t (* "%=" *)
       | `LTLTEQ of Token.t (* "<<=" *)
-      | `GTGTEQ of Token.t (* ">>=" *)
-      | `GTGTGTEQ of Token.t (* ">>>=" *)
+      | `Tok_lt_pat_2774972_lt_pat_2774972_eq of
+          tok_lt_pat_2774972_lt_pat_2774972_eq
+      | `Tok_gt_pat_2774972_gt_pat_2774972_eq of
+          tok_gt_pat_2774972_gt_pat_2774972_eq
+      | `Tok_gt_pat_2774972_gt_pat_2774972_gt_pat_2774972_eq of
+          tok_gt_pat_2774972_gt_pat_2774972_gt_pat_2774972_eq
     ]
   * expression
 )
@@ -1924,44 +1963,21 @@ type element_value_array_initializer (* inlined *) = (
   * Token.t (* "}" *)
 )
 
-type having_and_expression (* inlined *) = (
-    having_condition_expression
-  * (pat_and * having_condition_expression) list (* one or more *)
+type instanceof_expression (* inlined *) = (
+    expression * tok_pat_inst (*tok*) * type_
 )
 
-type having_comparison_expression (* inlined *) = (
-    function_expression * having_comparison
+type java_type (* inlined *) = (
+    tok_tok_pat_java_pat_2774972_colon * scoped_type_identifier
 )
 
-type having_not_expression (* inlined *) = (
-    pat_not * having_condition_expression
+type not_expression (* inlined *) = (
+    tok_pat_not (*tok*) * condition_expression
 )
-
-type having_or_expression (* inlined *) = (
-    having_condition_expression
-  * (pat_or * having_condition_expression) list (* one or more *)
-)
-
-type having_set_comparison (* inlined *) = (
-    set_comparison_operator
-  * [
-        `LPAR_choice_soql_lit_rep_COMMA_choice_soql_lit_RPAR of
-          anon_LPAR_choice_soql_lit_rep_COMMA_choice_soql_lit_RPAR_bea6d78
-      | `Bound_apex_exp of bound_apex_expression
-    ]
-)
-
-type having_value_comparison (* inlined *) = (
-    value_comparison_operator * anon_choice_soql_lit_3019e24
-)
-
-type instanceof_expression (* inlined *) = (expression * pat_inst * type_)
-
-type not_expression (* inlined *) = (pat_not * condition_expression)
 
 type or_expression (* inlined *) = (
     condition_expression
-  * (pat_or * condition_expression) list (* one or more *)
+  * (tok_pat_or (*tok*) * condition_expression) list (* one or more *)
 )
 
 type semgrep_deep_expression (* inlined *) = (
@@ -1972,8 +1988,7 @@ type set_comparison (* inlined *) = (
     set_comparison_operator
   * [
         `Subq of subquery
-      | `LPAR_choice_soql_lit_rep_COMMA_choice_soql_lit_RPAR of
-          anon_LPAR_choice_soql_lit_rep_COMMA_choice_soql_lit_RPAR_bea6d78
+      | `Comp_list of comparable_list
       | `Bound_apex_exp of bound_apex_expression
     ]
 )
@@ -1984,10 +1999,10 @@ type ternary_expression (* inlined *) = (
 )
 
 type trigger_declaration (* inlined *) = (
-    pat_trig
-  * identifier
-  * pat_on
-  * identifier
+    tok_pat_trig (*tok*)
+  * function_name
+  * tok_pat_on (*tok*)
+  * function_name
   * Token.t (* "(" *)
   * trigger_event
   * (Token.t (* "," *) * trigger_event) list (* zero or more *)
@@ -1995,12 +2010,22 @@ type trigger_declaration (* inlined *) = (
   * trigger_body
 )
 
+type unary_expression (* inlined *) = (
+    [
+        `PLUS of Token.t (* "+" *)
+      | `DASH of Token.t (* "-" *)
+      | `BANG of Token.t (* "!" *)
+      | `TILDE of Token.t (* "~" *)
+    ]
+  * expression
+)
+
 type value_comparison (* inlined *) = (
     value_comparison_operator * anon_choice_soql_lit_3019e24
 )
 
 type with_division_expression (* inlined *) = (
-    pat_divi
+    tok_pat_divi (*tok*)
   * Token.t (* "=" *)
   * [
         `Bound_apex_exp of bound_apex_expression
@@ -2008,15 +2033,19 @@ type with_division_expression (* inlined *) = (
     ]
 )
 
-type with_network_expression (* inlined *) = (pat_netw * comparison)
-
-type full_method_header (* inlined *) = (modifiers option * method_header)
+type with_network_expression (* inlined *) = (
+    tok_pat_netw (*tok*) * comparison
+)
 
 type default_value (* inlined *) = (Token.t (* "default" *) * element_value)
 
-type partial_if (* inlined *) = (pat_if * parenthesized_expression)
+type partial_if (* inlined *) = (
+    tok_pat_if (*tok*) * parenthesized_expression
+)
 
-type partial_try (* inlined *) = (pat_try * trigger_body)
+type partial_try (* inlined *) = (tok_pat_try (*tok*) * trigger_body)
+
+type full_method_header (* inlined *) = (modifiers option * method_header)
 
 type extra = [
     `Line_comment of Loc.t * line_comment
